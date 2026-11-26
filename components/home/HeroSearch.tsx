@@ -1,0 +1,35 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+export default function HeroSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  const [type, setType] = useState('tax');
+
+  const go = () => {
+    const params = new URLSearchParams({ tab: type });
+    if (q.trim()) params.set('q', q.trim());
+    router.push('/tra-cuu?' + params.toString());
+  };
+
+  return (
+    <div className="search-box">
+      <input
+        type="text"
+        placeholder="Tên công ty hoặc mã số thuế..."
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') go();
+        }}
+      />
+      <select value={type} onChange={(e) => setType(e.target.value)}>
+        <option value="tax">Nợ thuế</option>
+        <option value="bhxh">Nợ BHXH</option>
+      </select>
+      <button onClick={go}>Tra cứu ngay</button>
+    </div>
+  );
+}

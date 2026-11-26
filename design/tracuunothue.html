@@ -1,0 +1,1718 @@
+<title>tracuu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#f7f8fc;--bg2:#ffffff;--bg3:#eef1f8;--bg4:#e8ecf8;
+  --ink1:#141928;--ink2:#3b4466;--ink3:#8b93b0;
+  --a:#2952e3;--a2:#4f6ef7;--a-bg:rgba(41,82,227,.09);
+  --red:#e0302b;--teal:#0e9e8a;--amber:#e07b0e;--green:#16a34a;
+  --border:#dde1f0;--sh:0 2px 14px rgba(20,25,40,.07);
+  --nav-h:64px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1117;--bg2:#161c2c;--bg3:#1c2338;--bg4:#222940;
+  --ink1:#e8ecf8;--ink2:#a3adc8;--ink3:#5a6280;
+  --a:#5078ff;--a2:#7b9bff;--a-bg:rgba(80,120,255,.12);
+  --border:#2a304a;--sh:0 2px 14px rgba(0,0,0,.3);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1117;--bg2:#161c2c;--bg3:#1c2338;--bg4:#222940;
+  --ink1:#e8ecf8;--ink2:#a3adc8;--ink3:#5a6280;
+  --a:#5078ff;--a2:#7b9bff;--a-bg:rgba(80,120,255,.12);
+  --border:#2a304a;--sh:0 2px 14px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--ink1);font-size:15px;line-height:1.6;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+a{color:var(--a);text-decoration:none}
+img{max-width:100%}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:var(--bg2);border-bottom:1px solid var(--border);height:var(--nav-h);display:flex;align-items:center;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.nav-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:0}
+.logo{display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.logo-mark{width:36px;height:36px;background:var(--a);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-text{display:flex;flex-direction:column;line-height:1}
+.logo-main{font-size:20px;font-weight:800;color:var(--a);letter-spacing:-.5px}
+.logo-sub{font-size:9px;font-weight:500;color:var(--ink3);letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
+.nav-links{display:flex;gap:2px;align-items:center;margin-left:16px}
+.nav-links a{padding:6px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink2);transition:all .2s;white-space:nowrap;position:relative}
+.nav-links a:hover,.nav-links a.active{background:var(--a-bg);color:var(--a)}
+/* dropdown */
+.nav-has-dropdown{position:relative}
+.nav-has-dropdown>a::after{content:'▾';font-size:10px;margin-left:4px;opacity:.6}
+.nav-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 32px rgba(20,25,40,.14);padding:8px;min-width:260px;z-index:300}
+.nav-has-dropdown:hover .nav-dropdown{display:block}
+.nd-item{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background .15s}
+.nd-item:hover{background:var(--bg3)}
+.nd-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.nd-text h4{font-size:14px;font-weight:700;color:var(--ink1);margin-bottom:2px}
+.nd-text p{font-size:12px;color:var(--ink3);line-height:1.4}
+.nav-spacer{flex:1}
+.nav-ctas{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn-app{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;border:1.5px solid var(--border);color:var(--ink2);transition:all .2s;white-space:nowrap}
+.btn-app:hover{border-color:var(--a);color:var(--a);background:var(--a-bg)}
+.btn-consult{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:700;background:var(--a);color:#fff;transition:all .2s;white-space:nowrap}
+.btn-consult:hover{background:var(--a2)}
+.btn-admin{display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:9px;font-size:13px;font-weight:600;border:1.5px solid var(--border);color:var(--ink3);background:var(--bg2);transition:all .2s;white-space:nowrap}
+.btn-admin:hover{border-color:var(--a);color:var(--a);background:var(--a-bg)}
+.theme-btn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink3);transition:all .2s;margin-left:8px;flex-shrink:0}
+.theme-btn:hover{background:var(--bg3);color:var(--ink1)}
+.menu-btn{display:none;width:36px;height:36px;border-radius:8px;align-items:center;justify-content:center;color:var(--ink2)}
+@media(max-width:900px){
+  .nav-ctas .btn-app{display:none}
+}
+@media(max-width:720px){
+  .nav-links{display:none;position:absolute;top:var(--nav-h);left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);flex-direction:column;padding:8px 16px 16px;gap:4px;margin-left:0}
+  .nav-links.open{display:flex}
+  .nav-dropdown{position:static;transform:none;box-shadow:none;border:1px solid var(--border);margin-top:4px;display:none}
+  .nav-has-dropdown:hover .nav-dropdown{display:none}
+  .nav-has-dropdown.open .nav-dropdown{display:block}
+  .menu-btn{display:flex}
+  .nav-ctas{display:none}
+  .nav-spacer{display:none}
+}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1a2f7a 0%,#2952e3 60%,#3d6df0 100%);padding:72px max(16px,env(safe-area-inset-left,0px));text-align:center;color:#fff}
+.hero h1{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.15;text-wrap:balance;margin-bottom:12px}
+.hero p{font-size:clamp(15px,2vw,18px);opacity:.85;max-width:560px;margin:0 auto 32px}
+.search-box{background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;max-width:680px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+.search-box input{flex:1;min-width:200px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px 16px;color:#fff;font-size:15px;font-family:inherit;outline:none}
+.search-box input::placeholder{color:rgba(255,255,255,.6)}
+.search-box select{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px 16px;color:#fff;font-size:14px;font-family:inherit;outline:none;cursor:pointer}
+.search-box select option{color:#141928;background:#fff}
+.search-box button{background:#fff;color:#2952e3;font-weight:700;font-size:15px;padding:12px 28px;border-radius:10px;transition:all .2s}
+.search-box button:hover{background:#f0f4ff;transform:translateY(-1px)}
+
+/* SECTION BASICS */
+.section{padding:72px max(16px,env(safe-area-inset-left,0px))}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-label{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--a);margin-bottom:8px}
+.section-title{font-size:clamp(22px,3.5vw,36px);font-weight:800;color:var(--ink1);text-wrap:balance;line-height:1.2}
+.section-desc{color:var(--ink2);margin-top:12px;max-width:560px;font-size:15px}
+.section-head{margin-bottom:40px}
+
+/* CARDS GRID */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.cards-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cards-3{grid-template-columns:1fr}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all .25s;cursor:pointer}
+.card:hover{border-color:var(--a);box-shadow:0 8px 32px rgba(41,82,227,.12);transform:translateY(-2px)}
+.card-icon{width:48px;height:48px;border-radius:12px;background:var(--a-bg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.card h3{font-size:17px;font-weight:700;color:var(--ink1);margin-bottom:8px}
+.card p{font-size:14px;color:var(--ink2);line-height:1.6}
+.card-arrow{margin-top:16px;color:var(--a);font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* STATS STRIP */
+.stats-strip{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px 40px;display:flex;gap:0;margin-bottom:56px}
+.stat-item{flex:1;text-align:center;padding:0 16px;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-size:28px;font-weight:800;color:var(--a)}
+.stat-lbl{font-size:13px;color:var(--ink3);margin-top:4px}
+@media(max-width:600px){.stats-strip{flex-direction:column;gap:20px;padding:24px}.stat-item{border-right:none;border-bottom:1px solid var(--border);padding-bottom:20px}.stat-item:last-child{border-bottom:none;padding-bottom:0}}
+
+/* NEWS SECTION */
+.news-layout{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+@media(max-width:900px){.news-layout{grid-template-columns:1fr}}
+.news-list{display:flex;flex-direction:column;gap:8px}
+.news-list-item{padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:all .2s;display:flex;align-items:flex-start;gap:10px}
+.news-list-item.active,.news-list-item:hover{background:var(--a-bg);border-color:var(--a)}
+.nli-thumb{width:44px;height:44px;background:var(--bg3);border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.nli-thumb svg{width:36px;height:36px}
+.news-list-item .nli-date{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.news-list-item .nli-title{font-size:13px;font-weight:600;color:var(--ink1);line-height:1.4}
+.news-list-item.active .nli-title{color:var(--a)}
+.ns-img{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,var(--a-bg),var(--bg3));border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden;position:relative}
+.ns-img svg{width:80px;height:80px;opacity:.85}
+.ns-img-label{position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:700;color:var(--a);background:var(--a-bg);padding:2px 8px;border-radius:20px;letter-spacing:.5px}
+.news-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.news-slides{position:relative;overflow:hidden}
+.news-slide{display:none;padding:28px}
+.news-slide.active{display:block}
+.ns-tag{display:inline-block;background:var(--a-bg);color:var(--a);font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 10px;border-radius:20px;text-transform:uppercase;margin-bottom:12px}
+.ns-title{font-size:18px;font-weight:800;color:var(--ink1);line-height:1.35;margin-bottom:8px;text-wrap:balance}
+.ns-date{font-size:12px;color:var(--ink3);margin-bottom:14px}
+.ns-body{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:20px}
+.ns-nav{display:flex;align-items:center;gap:12px;padding:16px 28px 20px;border-top:1px solid var(--border)}
+.ns-dots{display:flex;gap:6px;flex:1}
+.ns-dot{width:8px;height:8px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .2s}
+.ns-dot.active{background:var(--a);width:20px;border-radius:4px}
+.ns-btn{width:32px;height:32px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:14px;cursor:pointer;transition:all .2s}
+.ns-btn:hover{background:var(--a-bg);color:var(--a)}
+.ns-read{background:var(--a);color:#fff;font-size:13px;font-weight:600;padding:8px 20px;border-radius:8px;transition:all .2s}
+.ns-read:hover{background:var(--a2)}
+
+/* SUPPORT SECTION */
+.support-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.support-grid{grid-template-columns:1fr}}
+.support-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;position:relative;overflow:hidden}
+.support-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--a)}
+.support-card:nth-child(2)::before{background:var(--teal)}
+.support-card:nth-child(3)::before{background:var(--amber)}
+.support-card .sc-num{font-size:40px;font-weight:900;color:var(--a-bg);position:absolute;top:12px;right:20px;line-height:1;pointer-events:none}
+.support-card:nth-child(2) .sc-num{color:rgba(14,158,138,.12)}
+.support-card:nth-child(3) .sc-num{color:rgba(224,123,14,.12)}
+.support-card h3{font-size:16px;font-weight:700;margin-bottom:10px;color:var(--ink1)}
+.support-card p{font-size:14px;color:var(--ink2);line-height:1.65;margin-bottom:16px}
+.support-card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.support-card ul li{font-size:13px;color:var(--ink2);display:flex;gap:8px;align-items:flex-start}
+.support-card ul li::before{content:'✓';color:var(--a);font-weight:700;flex-shrink:0;margin-top:1px}
+.support-card:nth-child(2) ul li::before{color:var(--teal)}
+.support-card:nth-child(3) ul li::before{color:var(--amber)}
+
+/* PARTNER MARQUEE */
+.marquee-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:20px 0;background:var(--bg2)}
+.marquee-track{display:flex;gap:48px;animation:marquee 28s linear infinite;width:max-content}
+.marquee-track:hover{animation-play-state:paused}
+.partner-logo{height:36px;opacity:.55;filter:grayscale(100%);transition:all .3s;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink3);padding:6px 20px;border:1.5px solid var(--border);border-radius:8px;white-space:nowrap}
+.partner-logo:hover{opacity:1;filter:none;color:var(--a);border-color:var(--a)}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* HOP TAC FORM (homepage) */
+.hopdong-banner{background:linear-gradient(135deg,#1a2f7a,#2952e3);border-radius:20px;padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;color:#fff}
+@media(max-width:800px){.hopdong-banner{grid-template-columns:1fr;padding:32px}}
+.hb-left h2{font-size:clamp(22px,3vw,30px);font-weight:800;margin-bottom:12px;text-wrap:balance}
+.hb-left p{opacity:.85;font-size:15px;line-height:1.65;margin-bottom:20px}
+.hb-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hb-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600}
+.hb-form{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.hb-form input,.hb-form select,.hb-form textarea{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:12px 16px;color:#fff;font-size:14px;font-family:inherit;outline:none;width:100%}
+.hb-form input::placeholder,.hb-form textarea::placeholder{color:rgba(255,255,255,.55)}
+.hb-form select option{color:#141928;background:#fff}
+.hb-form textarea{resize:none;height:90px}
+.hb-form button{background:#fff;color:#2952e3;font-weight:700;font-size:15px;padding:14px;border-radius:10px;transition:all .2s}
+.hb-form button:hover{background:#f0f4ff;transform:translateY(-1px)}
+
+/* TRA CUU PAGE */
+.page-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:28px max(16px,env(safe-area-inset-left,0px))}
+.ph-inner{max-width:1200px;margin:0 auto}
+.ph-inner h2{font-size:24px;font-weight:800;color:var(--ink1);margin-bottom:6px}
+.ph-inner p{color:var(--ink2);font-size:14px}
+.tc-controls{max-width:1200px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tc-controls input{flex:1;min-width:240px;background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:11px 16px;color:var(--ink1);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s}
+.tc-controls input:focus{border-color:var(--a)}
+.tc-tabs{display:flex;gap:6px;background:var(--bg3);border-radius:10px;padding:4px}
+.tc-tab{padding:8px 18px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .2s;white-space:nowrap}
+.tc-tab.active{background:var(--bg2);color:var(--a);box-shadow:var(--sh)}
+.tc-content{max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px}
+.tc-panel{display:none}.tc-panel.active{display:block}
+.result-count{font-size:13px;color:var(--ink3);margin:16px 0 12px;font-weight:500}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:10px 14px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink3);background:var(--bg3);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer}
+tbody tr:hover{background:var(--a-bg)}
+tbody td{padding:12px 14px;font-size:14px;color:var(--ink2)}
+tbody td.name-cell{color:var(--ink1);font-weight:600;max-width:280px}
+.amount-cell{font-weight:700;color:var(--red)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-red{background:rgba(224,48,43,.1);color:var(--red)}
+.badge-teal{background:rgba(14,158,138,.1);color:var(--teal)}
+.empty-state{padding:64px 20px;text-align:center;color:var(--ink3)}
+.empty-state .es-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:15px}
+.tbl-wrap{overflow-x:auto}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:20px;max-width:560px;width:100%;padding:32px;position:relative;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;background:var(--bg3);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.modal h3{font-size:20px;font-weight:800;color:var(--ink1);margin-bottom:4px;padding-right:40px;line-height:1.3}
+.modal-tag{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:20px;display:inline-block;padding:3px 12px;border-radius:20px}
+.modal-rows{display:flex;flex-direction:column;gap:0}
+.modal-row{display:flex;padding:11px 0;border-bottom:1px solid var(--border)}
+.modal-row:last-child{border-bottom:none}
+.mr-label{font-size:13px;color:var(--ink3);min-width:130px;flex-shrink:0}
+.mr-val{font-size:14px;color:var(--ink1);font-weight:500;flex:1}
+.mr-val.big{font-size:18px;font-weight:800;color:var(--red)}
+.crosscheck-section{margin-top:20px;background:var(--bg3);border-radius:12px;padding:16px}
+.crosscheck-section h4{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:10px}
+.cc-result{font-size:14px;color:var(--ink2)}
+.cc-found{color:var(--red);font-weight:700}
+.cc-none{color:var(--teal)}
+
+/* LEGAL PAGE */
+.legal-layout{max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 64px;display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start;margin-top:32px}
+@media(max-width:900px){.legal-layout{grid-template-columns:1fr}}
+.legal-sidebar{}
+.legal-cats{list-style:none;display:flex;flex-direction:column;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;position:sticky;top:80px}
+.legal-cat{padding:10px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink2);transition:all .2s}
+.legal-cat.active,.legal-cat:hover{background:var(--a-bg);color:var(--a)}
+.legal-articles{display:flex;flex-direction:column;gap:16px}
+.article-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;display:grid;grid-template-columns:120px 1fr}
+@media(max-width:600px){.article-card{grid-template-columns:1fr}}
+.article-card:hover{border-color:var(--a);box-shadow:var(--sh)}
+.article-thumb{background:linear-gradient(135deg,var(--a-bg),var(--bg3));display:flex;align-items:center;justify-content:center;min-height:110px;overflow:hidden}
+.article-thumb svg{width:80px;height:80px;opacity:.85}
+@media(max-width:600px){.article-thumb{min-height:60px}}
+/* ADMIN PANEL */
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center;padding:20px}
+.admin-overlay.open{display:flex}
+.admin-panel{background:var(--bg2);border-radius:20px;width:100%;max-width:820px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 32px 100px rgba(0,0,0,.3)}
+.admin-header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--border);flex-shrink:0}
+.admin-header h2{font-size:18px;font-weight:800;color:var(--ink1)}
+.admin-close{width:32px;height:32px;border-radius:8px;background:var(--bg3);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.admin-tabs{display:flex;gap:4px;padding:12px 20px 0;border-bottom:1px solid var(--border);flex-shrink:0}
+.admin-tab{padding:8px 16px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;border:1px solid transparent;border-bottom:none;transition:all .2s;margin-bottom:-1px}
+.admin-tab.active{background:var(--bg2);border-color:var(--border);color:var(--a)}
+.admin-body{padding:24px 28px;overflow-y:auto;flex:1}
+.admin-section{display:none}.admin-section.active{display:block}
+.admin-login-wrap{max-width:360px;margin:0 auto;padding-top:8px}
+.admin-login-wrap h3{font-size:20px;font-weight:800;color:var(--ink1);margin-bottom:4px}
+.admin-login-wrap p{font-size:14px;color:var(--ink3);margin-bottom:24px}
+.admin-form .form-group{margin-bottom:14px}
+.admin-form .form-group label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink1);font-family:inherit;transition:border .2s}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus{outline:none;border-color:var(--a);background:var(--bg2)}
+.admin-btn{width:100%;background:var(--a);color:#fff;font-size:14px;font-weight:700;padding:12px;border-radius:10px;cursor:pointer;transition:all .2s;border:none;font-family:inherit}
+.admin-btn:hover{background:var(--a2)}
+.admin-leads{display:flex;flex-direction:column;gap:10px}
+.lead-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.lead-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lead-name{font-size:15px;font-weight:700;color:var(--ink1)}
+.lead-time{font-size:12px;color:var(--ink3)}
+.lead-info{font-size:13px;color:var(--ink2);display:flex;gap:16px;flex-wrap:wrap}
+.lead-badge{font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;background:var(--a-bg);color:var(--a)}
+.upload-zone{border:2px dashed var(--border);border-radius:14px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:20px}
+.upload-zone:hover{border-color:var(--a);background:var(--a-bg)}
+.upload-zone-icon{font-size:36px;margin-bottom:10px}
+.upload-zone h4{font-size:15px;font-weight:700;color:var(--ink1);margin-bottom:4px}
+.upload-zone p{font-size:13px;color:var(--ink3)}
+.upload-list{display:flex;flex-direction:column;gap:8px}
+.upload-item{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.upload-item-icon{font-size:22px;flex-shrink:0}
+.upload-item-name{flex:1;font-size:13px;font-weight:600;color:var(--ink1)}
+.upload-item-size{font-size:12px;color:var(--ink3)}
+.upload-item-status{font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;background:rgba(22,163,74,.12);color:var(--green)}
+.article-body{padding:18px}
+.article-tag{display:inline-block;background:var(--a-bg);color:var(--a);font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;text-transform:uppercase;margin-bottom:8px}
+.article-title{font-size:15px;font-weight:700;color:var(--ink1);line-height:1.4;margin-bottom:6px;text-wrap:balance}
+.article-meta{font-size:12px;color:var(--ink3);margin-bottom:8px}
+.article-excerpt{font-size:13px;color:var(--ink2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* SERVICES PAGE */
+.services-page{max-width:1200px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left,0px)) 64px}
+.service-section{margin-bottom:56px}
+.service-hero-card{background:linear-gradient(135deg,var(--a-bg),var(--bg3));border:1px solid var(--a);border-radius:20px;padding:36px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-bottom:28px}
+@media(max-width:700px){.service-hero-card{grid-template-columns:1fr}}
+.shc-num{font-size:56px;font-weight:900;color:var(--a-bg);line-height:1;margin-bottom:8px}
+.shc-title{font-size:22px;font-weight:800;color:var(--a);margin-bottom:10px}
+.shc-desc{font-size:15px;color:var(--ink2);line-height:1.65}
+.shc-badge{background:var(--a);color:#fff;padding:6px 18px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.service-details{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:680px){.service-details{grid-template-columns:1fr}}
+.sd-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px}
+.sd-card h4{font-size:14px;font-weight:700;color:var(--ink1);margin-bottom:10px}
+.sd-card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.sd-card ul li{font-size:13px;color:var(--ink2);display:flex;gap:8px}
+.sd-card ul li::before{content:'→';color:var(--a);flex-shrink:0;font-weight:700}
+.price-note{background:var(--a-bg);border:1px solid var(--a);border-radius:12px;padding:14px 18px;margin-top:16px;font-size:14px;color:var(--a);font-weight:600;display:flex;align-items:center;gap:10px}
+
+.cards-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1000px){.cards-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cards-4{grid-template-columns:1fr}}
+/* HOP SECTIONS */
+.hop-sections{display:flex;flex-direction:column;gap:24px;max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0}
+.hop-section{background:var(--bg2);border:1px solid var(--a);border-radius:18px;overflow:hidden}
+.hop-sec-head{display:flex;gap:20px;align-items:flex-start;padding:28px 28px 0}
+.hop-sec-icon{width:52px;height:52px;border-radius:13px;background:var(--a-bg);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.hop-sec-head>div{flex:1}
+.hop-sec-head h3{font-size:20px;font-weight:800;color:var(--ink1);margin:6px 0 8px;line-height:1.25}
+.hop-sec-head p{font-size:14px;color:var(--ink2);line-height:1.6}
+.hop-sec-body{padding:20px 28px 28px}
+.hop-benefit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:900px){.hop-benefit-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.hop-benefit-grid{grid-template-columns:1fr}}
+.hop-benefit{background:var(--bg3);border-radius:12px;padding:16px}
+.hb-icon{font-size:22px;margin-bottom:8px}
+.hop-benefit h4{font-size:13px;font-weight:700;color:var(--ink1);margin-bottom:6px}
+.hop-benefit p{font-size:12px;color:var(--ink2);line-height:1.5}
+.hop-cta-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hop-tag{font-size:12px;color:var(--ink3);background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 14px;flex:1}
+.hop-btn{background:var(--a);color:#fff;font-size:13px;font-weight:700;padding:10px 22px;border-radius:10px;cursor:pointer;transition:all .2s;border:none;font-family:inherit;white-space:nowrap}
+.hop-btn:hover{opacity:.85}
+/* HOPDONG PAGE */
+.hopdong-page{max-width:1100px;margin:0 auto;padding:40px max(16px,env(safe-area-inset-left,0px)) 80px}
+.hopdong-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:32px}
+@media(max-width:800px){.hopdong-grid{grid-template-columns:1fr}}
+.hd-why{display:flex;flex-direction:column;gap:16px}
+.hd-why-item{display:flex;gap:16px;align-items:flex-start;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
+.hd-why-icon{width:44px;height:44px;border-radius:10px;background:var(--a-bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hd-why-item h4{font-size:15px;font-weight:700;color:var(--ink1);margin-bottom:4px}
+.hd-why-item p{font-size:13px;color:var(--ink2);line-height:1.5}
+.hd-form-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:32px;position:sticky;top:80px}
+.hd-form-card h3{font-size:20px;font-weight:800;color:var(--ink1);margin-bottom:4px}
+.hd-form-card .sub{font-size:14px;color:var(--ink3);margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--ink1);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--a)}
+.form-group textarea{resize:none;height:90px}
+.form-btn{width:100%;background:var(--a);color:#fff;font-size:15px;font-weight:700;padding:14px;border-radius:12px;transition:all .2s}
+.form-btn:hover{background:var(--a2);transform:translateY(-1px)}
+.form-note{font-size:12px;color:var(--ink3);text-align:center;margin-top:10px}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:40px max(16px,env(safe-area-inset-left,0px)) 24px}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;margin-bottom:32px}
+@media(max-width:760px){.footer-inner{grid-template-columns:1fr}}
+.footer-logo{font-size:20px;font-weight:800;color:var(--a);margin-bottom:6px}
+.footer-sub{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.footer-desc{font-size:13px;color:var(--ink2);line-height:1.6}
+.footer-col h4{font-size:13px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.footer-col ul li a{font-size:14px;color:var(--ink2);transition:color .2s}
+.footer-col ul li a:hover{color:var(--a)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.footer-bottom p{font-size:12px;color:var(--ink3)}
+</style>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo" onclick="goPage('home')">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#fff" stroke-width="1.5"/><path d="M6 10h8M10 6l4 4-4 4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">tracuu</span>
+        <span class="logo-sub">Nợ thuế &amp; BHXH</span>
+      </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" id="nav-home" onclick="goPage('home');return false">Trang chủ</a>
+      <div class="nav-has-dropdown" id="nav-tracuu-wrap">
+        <a href="#" id="nav-tracuu" onclick="goPage('tracuu');return false">Tra cứu</a>
+        <div class="nav-dropdown">
+          <div class="nd-item" onclick="goTracuu('tax')">
+            <div class="nd-icon" style="background:rgba(224,48,43,.1)">🏦</div>
+            <div class="nd-text"><h4>Tra cứu nợ thuế</h4><p>Dữ liệu Cục Thuế TP.HCM · T7/2026</p></div>
+          </div>
+          <div class="nd-item" onclick="goTracuu('bhxh')">
+            <div class="nd-icon" style="background:rgba(14,158,138,.1)">🛡️</div>
+            <div class="nd-text"><h4>Tra cứu nợ BHXH</h4><p>Dữ liệu BHXH TP.HCM · T3/2026</p></div>
+          </div>
+          <div class="nd-item" onclick="goTracuu('xuatcanh')">
+            <div class="nd-icon" style="background:rgba(41,82,227,.1)">✈️</div>
+            <div class="nd-text"><h4>Cá nhân cấm xuất cảnh</h4><p>Danh sách tạm hoãn/cấm xuất cảnh</p></div>
+          </div>
+        </div>
+      </div>
+      <a href="#" id="nav-legal" onclick="goPage('legal');return false">Pháp lý</a>
+      <a href="#" id="nav-services" onclick="goPage('services');return false">Hỗ trợ</a>
+      <a href="#" id="nav-hopdong" onclick="goPage('hopdong');return false">Hợp tác</a>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-ctas">
+      <button class="btn-admin" onclick="showAdmin()" title="Quản trị"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 13c0-2.761 2.239-4 5-4s5 1.239 5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.5" fill="var(--a)" opacity=".9"/><path d="M11 12l.8.8 1.7-1.7" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Đăng nhập</button>
+      <button class="btn-app" onclick="showAppModal()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+        Tải app theo dõi
+      </button>
+      <button class="btn-consult" onclick="showConsultModal()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Tư vấn ngay
+      </button>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" title="Chuyển chủ đề">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <button class="menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="section-label" style="color:rgba(255,255,255,.7);margin-bottom:10px">Dữ liệu chính thức · Cập nhật T7/2026</p>
+    <h1>Tra cứu nợ thuế &amp;<br>bảo hiểm xã hội</h1>
+    <p>Dữ liệu từ Cục Thuế TP.HCM và BHXH TP.HCM. Tìm kiếm tên công ty hoặc mã số thuế để kiểm tra tình trạng nợ.</p>
+    <div class="search-box">
+      <input type="text" id="mainSearch" placeholder="Tên công ty hoặc mã số thuế...">
+      <select id="searchType">
+        <option value="tax">Nợ thuế</option>
+        <option value="bhxh">Nợ BHXH</option>
+      </select>
+      <button onclick="doSearch()">Tra cứu ngay</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section">
+    <div class="section-inner">
+      <div class="stats-strip">
+        <div class="stat-item"><div class="stat-num">2.500+</div><div class="stat-lbl">Doanh nghiệp nợ thuế</div></div>
+        <div class="stat-item"><div class="stat-num">1.800+</div><div class="stat-lbl">Doanh nghiệp nợ BHXH</div></div>
+        <div class="stat-item"><div class="stat-num">T7/2026</div><div class="stat-lbl">Dữ liệu thuế mới nhất</div></div>
+        <div class="stat-item"><div class="stat-num">T3/2026</div><div class="stat-lbl">Dữ liệu BHXH mới nhất</div></div>
+      </div>
+
+      <!-- TRA CUU CHUYEN SAU -->
+      <div class="section-head">
+        <div class="section-label">Chuyên sâu</div>
+        <h2 class="section-title">Tra cứu chuyên sâu</h2>
+        <p class="section-desc">Ba mảng tra cứu nghiệp vụ được xây dựng độc lập, dành cho doanh nghiệp, kế toán và pháp lý.</p>
+      </div>
+      <div class="cards-3">
+        <div class="card" onclick="goTracuu('tax')">
+          <div class="card-icon">🏦</div>
+          <h3>Tra cứu nợ thuế</h3>
+          <p>Kiểm tra tình trạng nợ thuế của doanh nghiệp tại Cục Thuế TP.HCM theo kỳ công bố mới nhất.</p>
+          <div class="card-arrow">Tra cứu ngay <span>→</span></div>
+        </div>
+        <div class="card" onclick="goTracuu('bhxh')">
+          <div class="card-icon">🛡️</div>
+          <h3>Tra cứu nợ BHXH</h3>
+          <p>Tra cứu danh sách doanh nghiệp nợ bảo hiểm xã hội, ảnh hưởng trực tiếp đến quyền lợi người lao động.</p>
+          <div class="card-arrow">Tra cứu ngay <span>→</span></div>
+        </div>
+        <div class="card" onclick="goPage('legal')">
+          <div class="card-icon">✈️</div>
+          <h3>Tạm hoãn &amp; cấm xuất cảnh</h3>
+          <p>Cập nhật quy định, căn cứ pháp lý và danh sách đối tượng bị tạm hoãn, cấm xuất cảnh liên quan đến nợ thuế.</p>
+          <div class="card-arrow">Xem chi tiết <span>→</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS SECTION -->
+  <div class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-label">Cập nhật</div>
+        <h2 class="section-title">Thông tin pháp lý mới nhất</h2>
+        <p class="section-desc">Các văn bản, thông tư và quy định về thuế, BHXH và xuất cảnh được cập nhật thường xuyên.</p>
+      </div>
+      <div class="news-layout">
+        <div class="news-list" id="newsList"></div>
+        <div class="news-panel">
+          <div class="news-slides" id="newsSlides"></div>
+          <div class="ns-nav">
+            <div class="ns-dots" id="nsDots"></div>
+            <button class="ns-btn" onclick="newsNav(-1)">&#8592;</button>
+            <button class="ns-btn" onclick="newsNav(1)">&#8594;</button>
+            <button class="ns-read" onclick="goPage('legal')">Xem tất cả</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HO TRO SECTION -->
+  <div class="section">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-label">Dịch vụ</div>
+        <h2 class="section-title">Hỗ trợ giải quyết</h2>
+        <p class="section-desc">Ba nhóm dịch vụ hỗ trợ toàn diện từ tư vấn đến thực thi, phù hợp với từng nhu cầu cụ thể.</p>
+      </div>
+      <div class="support-grid">
+        <div class="support-card">
+          <div class="sc-num">01</div>
+          <h3>Tư vấn &amp; giải đáp</h3>
+          <p>Tư vấn pháp lý chuyên sâu về thuế và bảo hiểm xã hội, giúp doanh nghiệp hiểu rõ quyền và nghĩa vụ.</p>
+          <ul>
+            <li>Giải đáp thắc mắc về nợ thuế, BHXH</li>
+            <li>Tư vấn lộ trình xử lý vi phạm</li>
+            <li>Hướng dẫn thủ tục miễn, giảm tiền chậm nộp</li>
+            <li>Đánh giá rủi ro trước giao dịch</li>
+          </ul>
+        </div>
+        <div class="support-card">
+          <div class="sc-num">02</div>
+          <h3>Thực thi hồ sơ</h3>
+          <p>Đồng hành thực hiện toàn bộ quy trình pháp lý để giải quyết dứt điểm tình trạng nợ đọng.</p>
+          <ul>
+            <li>Lập hồ sơ xin gia hạn, miễn nộp phạt</li>
+            <li>Đại diện làm việc với cơ quan thuế, BHXH</li>
+            <li>Theo dõi tiến độ xử lý hồ sơ</li>
+            <li>Hoàn tất thủ tục khôi phục trạng thái</li>
+          </ul>
+        </div>
+        <div class="support-card">
+          <div class="sc-num">03</div>
+          <h3>Trường hợp đặc biệt</h3>
+          <p>Hỗ trợ xử lý các tình huống phức tạp liên quan đến xuất nhập cảnh và tranh chấp pháp lý.</p>
+          <ul>
+            <li>Gỡ tạm hoãn, cấm xuất cảnh khẩn cấp</li>
+            <li>Xử lý mạo danh doanh nghiệp</li>
+            <li>Khiếu nại quyết định hành chính thuế</li>
+            <li>Hỗ trợ pháp lý doanh nghiệp FDI</li>
+          </ul>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:28px">
+        <button onclick="goPage('services')" style="background:var(--a);color:#fff;font-size:14px;font-weight:700;padding:12px 32px;border-radius:10px;transition:all .2s" onmouseover="this.style.background='var(--a2)'" onmouseout="this.style.background='var(--a)'">Tìm hiểu chi tiết dịch vụ →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTNER MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- HOP TAC SECTION - 4 partnership types -->
+  <div class="section" style="background:var(--bg2);border-top:1px solid var(--border)">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-label">Hợp tác</div>
+        <h2 class="section-title">Mô hình hợp tác đa dạng</h2>
+        <p class="section-desc">Chúng tôi mở cửa cho nhiều hình thức hợp tác chiến lược — từ dịch vụ nghề nghiệp đến quảng cáo và phân phối tài chính.</p>
+      </div>
+      <div class="cards-4">
+        <div class="card" onclick="goPage('hopdong')">
+          <div class="card-icon">⚖️</div>
+          <h3>Dịch vụ thuế, pháp lý &amp; kiểm toán</h3>
+          <p>Hợp tác giới thiệu khách hàng và đồng hành xử lý hồ sơ với các công ty thuế, luật, kiểm toán.</p>
+          <div class="card-arrow">Tìm hiểu <span>→</span></div>
+        </div>
+        <div class="card" onclick="goPage('hopdong')">
+          <div class="card-icon">📢</div>
+          <h3>Quảng cáo &amp; banner</h3>
+          <p>Tiếp cận doanh nghiệp và kế toán trực tiếp qua các vị trí quảng cáo hiệu quả trên nền tảng.</p>
+          <div class="card-arrow">Tìm hiểu <span>→</span></div>
+        </div>
+        <div class="card" onclick="goPage('hopdong')">
+          <div class="card-icon">💼</div>
+          <h3>Quản trị tài sản (Wealth Management)</h3>
+          <p>Phân phối gói quản trị tài sản đến tệp khách hàng doanh nghiệp đang cần tái cơ cấu tài chính.</p>
+          <div class="card-arrow">Tìm hiểu <span>→</span></div>
+        </div>
+        <div class="card" onclick="goPage('hopdong')">
+          <div class="card-icon">🏦</div>
+          <h3>Vay tài chính doanh nghiệp</h3>
+          <p>Kết nối tổ chức tín dụng với doanh nghiệp đang cần vốn lưu động hoặc tái cơ cấu nợ.</p>
+          <div class="card-arrow">Tìm hiểu <span>→</span></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:28px">
+        <button onclick="goPage('hopdong')" style="background:var(--a);color:#fff;font-size:14px;font-weight:700;padding:12px 32px;border-radius:10px;transition:all .2s" onmouseover="this.style.background='var(--a2)'" onmouseout="this.style.background='var(--a)'">Xem chi tiết các hình thức hợp tác →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOP TAC FORM -->
+  <div class="section">
+    <div class="section-inner">
+      <div class="hopdong-banner">
+        <div class="hb-left">
+          <h2>Hợp tác cùng chúng tôi</h2>
+          <p>Chúng tôi hỗ trợ doanh nghiệp giải quyết nợ thuế và BHXH một cách chuyên nghiệp, nhanh chóng. Hãy để lại thông tin để nhận tư vấn miễn phí.</p>
+          <div class="hb-badges">
+            <span class="hb-badge">✓ Phản hồi trong 24h</span>
+            <span class="hb-badge">✓ Tư vấn miễn phí</span>
+            <span class="hb-badge">✓ Bảo mật thông tin</span>
+          </div>
+        </div>
+        <div class="hb-form">
+          <input type="text" placeholder="Tên doanh nghiệp / cá nhân">
+          <input type="tel" placeholder="Số điện thoại liên hệ">
+          <select>
+            <option value="">Nhu cầu hỗ trợ</option>
+            <option>Tư vấn nợ thuế</option>
+            <option>Tư vấn nợ BHXH</option>
+            <option>Gỡ tạm hoãn xuất cảnh</option>
+            <option>Tra cứu &amp; đánh giá rủi ro</option>
+            <option>Khác</option>
+          </select>
+          <textarea placeholder="Mô tả ngắn tình trạng..."></textarea>
+          <button onclick="submitHomeForm(this)">Gửi yêu cầu tư vấn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">tracuu</div>
+        <div class="footer-sub">Nợ thuế &amp; BHXH</div>
+        <p class="footer-desc">Nền tảng tra cứu dữ liệu nợ thuế và bảo hiểm xã hội chính thức tại TP.HCM, hỗ trợ doanh nghiệp và cá nhân kiểm tra tình trạng tuân thủ.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Tra cứu</h4>
+        <ul>
+          <li><a href="#" onclick="goTracuu('tax');return false">Nợ thuế</a></li>
+          <li><a href="#" onclick="goTracuu('bhxh');return false">Nợ BHXH</a></li>
+          <li><a href="#" onclick="goPage('legal');return false">Tạm hoãn xuất cảnh</a></li>
+          <li><a href="#" onclick="goPage('legal');return false">Thông tin pháp lý</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Hỗ trợ</h4>
+        <ul>
+          <li><a href="#" onclick="goPage('services');return false">Tư vấn giải đáp</a></li>
+          <li><a href="#" onclick="goPage('services');return false">Thực thi hồ sơ</a></li>
+          <li><a href="#" onclick="goPage('services');return false">Trường hợp đặc biệt</a></li>
+          <li><a href="#" onclick="goPage('hopdong');return false">Hợp tác với chúng tôi</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 tracuu.vn · Dữ liệu từ Cục Thuế TP.HCM &amp; BHXH TP.HCM</p>
+      <p>Cập nhật: T7/2026 (Thuế) · T3/2026 (BHXH) · <a href="#" onclick="showAdmin();return false" style="color:var(--ink3);opacity:.5;font-size:11px">⚙</a></p>
+    </div>
+  </footer>
+</div>
+
+<!-- ========== TRA CUU PAGE ========== -->
+<div class="page" id="page-tracuu">
+  <div class="page-header">
+    <div class="ph-inner">
+      <h2>Tra cứu nợ thuế &amp; BHXH</h2>
+      <p>Nhập tên công ty hoặc mã số thuế để tra cứu tình trạng nợ</p>
+    </div>
+  </div>
+  <div class="tc-controls">
+    <input type="text" id="tcSearch" placeholder="Tên, mã số thuế, hoặc họ tên cá nhân..." oninput="renderTabResults(this.value)">
+    <div class="tc-tabs">
+      <div class="tc-tab active" id="tab-tax" onclick="switchTab('tax')">🏦 Nợ thuế</div>
+      <div class="tc-tab" id="tab-bhxh" onclick="switchTab('bhxh')">🛡️ Nợ BHXH</div>
+      <div class="tc-tab" id="tab-xuatcanh" onclick="switchTab('xuatcanh')">✈️ Cấm xuất cảnh</div>
+    </div>
+  </div>
+  <div class="tc-content">
+    <div class="tc-panel active" id="panel-tax">
+      <div class="result-count" id="taxCount"></div>
+      <div class="tbl-wrap">
+        <table id="taxTable">
+          <thead><tr><th>#</th><th>Mã số thuế</th><th>Tên doanh nghiệp</th><th>Địa chỉ</th><th>Số tiền nợ</th><th>Kỳ</th></tr></thead>
+          <tbody id="taxBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tc-panel" id="panel-bhxh">
+      <div class="result-count" id="bhxhCount"></div>
+      <div class="tbl-wrap">
+        <table id="bhxhTable">
+          <thead><tr><th>#</th><th>Tên doanh nghiệp</th><th>Địa chỉ</th><th>Số tiền nợ</th><th>Số NLĐ</th><th>Số tháng</th></tr></thead>
+          <tbody id="bhxhBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tc-panel" id="panel-xuatcanh">
+      <div class="xc-notice" style="background:rgba(224,48,43,.07);border:1px solid rgba(224,48,43,.2);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:var(--ink2)">
+        ⚠️ <strong>Lưu ý:</strong> Dữ liệu này là tổng hợp từ các thông báo công khai của Cục Thuế và Cục Xuất nhập cảnh. Chỉ mang tính tham khảo. Cập nhật: T7/2026.
+      </div>
+      <div class="result-count" id="xuatcanhCount"></div>
+      <div class="tbl-wrap">
+        <table id="xuatcanhTable">
+          <thead><tr><th>#</th><th>Họ và tên</th><th>Năm sinh</th><th>CMND/CCCD</th><th>Lý do</th><th>Cơ quan ban hành</th><th>Hiệu lực</th></tr></thead>
+          <tbody id="xuatcanhBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== LEGAL PAGE ========== -->
+<div class="page" id="page-legal">
+  <div class="page-header">
+    <div class="ph-inner">
+      <h2>Thông tin pháp lý</h2>
+      <p>Văn bản, thông tư và quy định mới nhất về thuế, BHXH và xuất cảnh</p>
+    </div>
+  </div>
+  <div class="legal-layout">
+    <div class="legal-sidebar">
+      <ul class="legal-cats">
+        <li class="legal-cat active" onclick="filterLegal('all',this)">📋 Tất cả</li>
+        <li class="legal-cat" onclick="filterLegal('thue',this)">🏦 Quy định thuế</li>
+        <li class="legal-cat" onclick="filterLegal('bhxh',this)">🛡️ Quy định BHXH</li>
+        <li class="legal-cat" onclick="filterLegal('xuatcanh',this)">✈️ Xuất cảnh</li>
+        <li class="legal-cat" onclick="filterLegal('phapluat',this)">⚖️ Văn bản pháp luật</li>
+      </ul>
+    </div>
+    <div class="legal-articles" id="legalArticles"></div>
+  </div>
+</div>
+
+<!-- ========== SERVICES PAGE ========== -->
+<div class="page" id="page-services">
+  <div class="page-header">
+    <div class="ph-inner">
+      <h2>Dịch vụ hỗ trợ</h2>
+      <p>Giải pháp toàn diện từ tư vấn đến thực thi, xử lý mọi vấn đề liên quan đến nợ thuế và BHXH</p>
+    </div>
+  </div>
+  <div class="services-page">
+    <!-- S1 -->
+    <div class="service-section" id="sv1">
+      <div class="service-hero-card">
+        <div>
+          <div class="shc-num">01</div>
+          <div class="shc-title">Tư vấn &amp; giải đáp chung</div>
+          <p class="shc-desc">Dịch vụ tư vấn pháp lý chuyên sâu dành cho doanh nghiệp và cá nhân cần giải đáp thắc mắc về tình trạng nợ thuế, nợ bảo hiểm xã hội và các nghĩa vụ pháp lý liên quan.</p>
+        </div>
+        <div><span class="shc-badge">Đặt lịch tư vấn</span></div>
+      </div>
+      <div class="service-details">
+        <div class="sd-card">
+          <h4>📋 Phạm vi tư vấn</h4>
+          <ul>
+            <li>Giải thích tình trạng nợ, mức phạt chậm nộp</li>
+            <li>Phân tích rủi ro pháp lý cho doanh nghiệp</li>
+            <li>Hướng dẫn đọc &amp; hiểu thông báo từ cơ quan thuế</li>
+            <li>Tư vấn quyền khiếu nại và thủ tục phúc đáp</li>
+            <li>Đánh giá trước khi ký kết hợp đồng mua bán, M&amp;A</li>
+          </ul>
+        </div>
+        <div class="sd-card">
+          <h4>🎯 Phù hợp với ai</h4>
+          <ul>
+            <li>Doanh nghiệp mới phát hiện nợ qua tra cứu</li>
+            <li>Cá nhân cần kiểm tra trước khi hợp tác kinh doanh</li>
+            <li>Kế toán, nhân sự cần cập nhật quy định mới</li>
+            <li>Nhà đầu tư cần thẩm định pháp lý đối tác</li>
+          </ul>
+        </div>
+      </div>
+      <div class="price-note">ℹ️ Phí dịch vụ: Vui lòng điền thông tin để nhận báo phí phù hợp với từng trường hợp cụ thể.</div>
+    </div>
+    <!-- S2 -->
+    <div class="service-section" id="sv2">
+      <div class="service-hero-card" style="background:linear-gradient(135deg,rgba(14,158,138,.08),var(--bg3));border-color:var(--teal)">
+        <div>
+          <div class="shc-num" style="color:rgba(14,158,138,.12)">02</div>
+          <div class="shc-title" style="color:var(--teal)">Thực thi giải quyết hồ sơ</div>
+          <p class="shc-desc">Đội ngũ chuyên gia đại diện doanh nghiệp trong toàn bộ quá trình xử lý hồ sơ nợ thuế, nợ BHXH với cơ quan nhà nước. Cam kết tiến độ và kết quả rõ ràng.</p>
+        </div>
+        <div><span class="shc-badge" style="background:var(--teal)">Gửi hồ sơ</span></div>
+      </div>
+      <div class="service-details">
+        <div class="sd-card">
+          <h4>🔧 Quy trình thực thi</h4>
+          <ul>
+            <li>Tiếp nhận &amp; phân loại hồ sơ nợ đọng</li>
+            <li>Lập kế hoạch xử lý và báo cáo tiến độ</li>
+            <li>Soạn thảo công văn, đơn xin gia hạn/miễn nộp</li>
+            <li>Đại diện làm việc trực tiếp với cơ quan thuế, BHXH</li>
+            <li>Theo dõi và phản hồi kết quả xử lý</li>
+          </ul>
+        </div>
+        <div class="sd-card">
+          <h4>📂 Loại hồ sơ xử lý</h4>
+          <ul>
+            <li>Hồ sơ xin gia hạn nộp thuế</li>
+            <li>Đơn xin miễn, giảm tiền chậm nộp</li>
+            <li>Hồ sơ nộp dần tiền nợ BHXH</li>
+            <li>Hồ sơ xin xóa nợ khó thu</li>
+            <li>Thủ tục khôi phục mã số thuế bị khóa</li>
+          </ul>
+        </div>
+      </div>
+      <div class="price-note" style="background:rgba(14,158,138,.08);border-color:var(--teal);color:var(--teal)">ℹ️ Phí dịch vụ: Vui lòng điền thông tin để nhận báo phí phù hợp với từng trường hợp cụ thể.</div>
+    </div>
+    <!-- S3 -->
+    <div class="service-section" id="sv3">
+      <div class="service-hero-card" style="background:linear-gradient(135deg,rgba(224,123,14,.08),var(--bg3));border-color:var(--amber)">
+        <div>
+          <div class="shc-num" style="color:rgba(224,123,14,.12)">03</div>
+          <div class="shc-title" style="color:var(--amber)">Các trường hợp đặc biệt</div>
+          <p class="shc-desc">Xử lý khẩn cấp các tình huống phức tạp và nhạy cảm: tạm hoãn xuất cảnh, cấm xuất cảnh do nợ thuế, mạo danh doanh nghiệp và tranh chấp hành chính đặc thù.</p>
+        </div>
+        <div><span class="shc-badge" style="background:var(--amber)">Liên hệ khẩn</span></div>
+      </div>
+      <div class="service-details">
+        <div class="sd-card">
+          <h4>✈️ Xuất nhập cảnh</h4>
+          <ul>
+            <li>Xác minh &amp; gỡ tạm hoãn xuất cảnh khẩn cấp</li>
+            <li>Giải quyết cấm xuất cảnh do nợ thuế cá nhân</li>
+            <li>Tư vấn phương án nộp thuế để được xuất cảnh</li>
+            <li>Hỗ trợ trường hợp khẩn có lịch công tác quốc tế</li>
+          </ul>
+        </div>
+        <div class="sd-card">
+          <h4>⚠️ Trường hợp đặc thù</h4>
+          <ul>
+            <li>Xử lý mạo danh cá nhân lập công ty trái phép</li>
+            <li>Khiếu nại quyết định hành chính sai sót</li>
+            <li>Hỗ trợ pháp lý doanh nghiệp FDI có vướng mắc</li>
+            <li>Tư vấn tái cơ cấu để thoát tình trạng nợ phức tạp</li>
+          </ul>
+        </div>
+      </div>
+      <div class="price-note" style="background:rgba(224,123,14,.08);border-color:var(--amber);color:var(--amber)">ℹ️ Phí dịch vụ: Vui lòng điền thông tin để nhận báo phí phù hợp với từng trường hợp cụ thể.</div>
+    </div>
+    <!-- CTA -->
+    <div style="background:var(--a-bg);border:1px solid var(--a);border-radius:16px;padding:32px;text-align:center">
+      <h3 style="font-size:20px;font-weight:800;color:var(--ink1);margin-bottom:8px">Không chắc mình cần dịch vụ nào?</h3>
+      <p style="color:var(--ink2);margin-bottom:20px">Để lại thông tin, chuyên gia của chúng tôi sẽ tư vấn và đề xuất giải pháp phù hợp nhất.</p>
+      <button onclick="goPage('hopdong')" style="background:var(--a);color:#fff;font-size:15px;font-weight:700;padding:12px 32px;border-radius:10px;transition:all .2s" onmouseover="this.style.background='var(--a2)'" onmouseout="this.style.background='var(--a)'">Liên hệ tư vấn miễn phí →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== HOP DONG PAGE ========== -->
+<div class="page" id="page-hopdong">
+  <div class="page-header">
+    <div class="ph-inner">
+      <h2>Hợp tác với chúng tôi</h2>
+      <p>Bốn mô hình hợp tác chiến lược dành cho đối tác chuyên nghiệp, thương hiệu và tổ chức tài chính</p>
+    </div>
+  </div>
+  <div class="hopdong-page">
+    <!-- 4 Partnership sections -->
+    <div class="hop-sections">
+      <!-- 1: Tax/Legal/Audit -->
+      <div class="hop-section">
+        <div class="hop-sec-head">
+          <div class="hop-sec-icon">⚖️</div>
+          <div>
+            <div class="section-label">Hợp tác nghề nghiệp</div>
+            <h3>Dịch vụ thuế, pháp lý &amp; kiểm toán</h3>
+            <p>Dành cho công ty tư vấn thuế, văn phòng luật, công ty kiểm toán muốn hợp tác giới thiệu khách hàng hoặc đồng hành xử lý hồ sơ.</p>
+          </div>
+        </div>
+        <div class="hop-sec-body">
+          <div class="hop-benefit-grid">
+            <div class="hop-benefit"><div class="hb-icon">🤝</div><h4>Giới thiệu khách hàng</h4><p>Tiếp cận tệp doanh nghiệp đang có nhu cầu giải quyết nợ thuế, BHXH, nhận hoa hồng hấp dẫn.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📋</div><h4>Đồng xử lý hồ sơ</h4><p>Cùng tham gia vào quy trình xử lý hồ sơ pháp lý phức tạp theo thỏa thuận phân chia dịch vụ.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📊</div><h4>Chia sẻ dữ liệu</h4><p>Truy cập công cụ tra cứu nội bộ phục vụ thẩm định đối tác và rà soát trước giao dịch.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">🎓</div><h4>Đào tạo &amp; cập nhật</h4><p>Tham gia workshop nội bộ về quy định thuế BHXH mới nhất, co-branding nội dung chuyên môn.</p></div>
+          </div>
+          <div class="hop-cta-row">
+            <span class="hop-tag">Phù hợp: Công ty tư vấn thuế · Văn phòng luật · Công ty kiểm toán · Đại lý thuế</span>
+            <button class="hop-btn" onclick="document.getElementById('adminHopTacForm').style.display='block';document.getElementById('hopFormType').value='Thuế/Pháp lý/Kiểm toán'">Đăng ký hợp tác →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2: Advertising -->
+      <div class="hop-section" style="border-color:var(--amber)">
+        <div class="hop-sec-head">
+          <div class="hop-sec-icon" style="background:rgba(224,123,14,.1)">📢</div>
+          <div>
+            <div class="section-label" style="color:var(--amber)">Hợp tác truyền thông</div>
+            <h3>Quảng cáo &amp; banner trên nền tảng</h3>
+            <p>Dành cho thương hiệu, dịch vụ và sản phẩm muốn tiếp cận tệp doanh nghiệp và kế toán trực tiếp thông qua các vị trí hiển thị chiến lược.</p>
+          </div>
+        </div>
+        <div class="hop-sec-body">
+          <div class="hop-benefit-grid">
+            <div class="hop-benefit"><div class="hb-icon">🎯</div><h4>Tệp khách hàng B2B chất lượng</h4><p>Hơn 10.000 lượt tra cứu mỗi tháng từ kế toán, CFO, chủ doanh nghiệp và nhà đầu tư.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📌</div><h4>Vị trí hiển thị đa dạng</h4><p>Banner header, sidebar, giữa kết quả tra cứu, popup theo ngữ cảnh và email newsletter.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📈</div><h4>Báo cáo hiệu quả</h4><p>Theo dõi lượt hiển thị, click, chuyển đổi theo tuần. Dashboard báo cáo trực tiếp.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">💡</div><h4>Nội dung được tài trợ</h4><p>Đặt bài viết tài trợ, infographic hoặc case study được gắn nhãn rõ ràng trong mục pháp lý.</p></div>
+          </div>
+          <div class="hop-cta-row">
+            <span class="hop-tag" style="background:rgba(224,123,14,.1);color:var(--amber)">Phù hợp: Phần mềm kế toán · Bảo hiểm doanh nghiệp · Ngân hàng · Legal tech</span>
+            <button class="hop-btn" style="background:var(--amber)" onclick="document.getElementById('adminHopTacForm').style.display='block';document.getElementById('hopFormType').value='Quảng cáo/Banner'">Đặt quảng cáo →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3: Wealth Management -->
+      <div class="hop-section" style="border-color:var(--teal)">
+        <div class="hop-sec-head">
+          <div class="hop-sec-icon" style="background:rgba(14,158,138,.1)">💼</div>
+          <div>
+            <div class="section-label" style="color:var(--teal)">Hợp tác tài chính</div>
+            <h3>Gói quản trị tài sản (Wealth Management)</h3>
+            <p>Dành cho công ty quản lý quỹ, tư vấn đầu tư cá nhân và tổ chức muốn phân phối sản phẩm đến tệp khách hàng doanh nghiệp đang tái cơ cấu tài chính.</p>
+          </div>
+        </div>
+        <div class="hop-sec-body">
+          <div class="hop-benefit-grid">
+            <div class="hop-benefit"><div class="hb-icon">👥</div><h4>Tệp khách hàng tiềm năng</h4><p>Doanh nghiệp vừa xử lý xong nợ thuế BHXH thường có nhu cầu tái cơ cấu và đầu tư lại lợi nhuận.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📦</div><h4>Tích hợp sản phẩm</h4><p>Gói WM được giới thiệu tự nhiên trong quy trình tư vấn tài chính sau khi giải quyết hồ sơ.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">🔗</div><h4>Co-marketing</h4><p>Cùng ra mắt nội dung chuyên sâu về quản lý tài sản, tổ chức hội thảo và thu hút leads.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">💰</div><h4>Mô hình doanh thu rõ ràng</h4><p>Hoa hồng giới thiệu minh bạch theo từng sản phẩm được ký kết trong hợp đồng hợp tác.</p></div>
+          </div>
+          <div class="hop-cta-row">
+            <span class="hop-tag" style="background:rgba(14,158,138,.1);color:var(--teal)">Phù hợp: Công ty quản lý quỹ · IFA · Công ty chứng khoán · Tư vấn tài chính độc lập</span>
+            <button class="hop-btn" style="background:var(--teal)" onclick="document.getElementById('adminHopTacForm').style.display='block';document.getElementById('hopFormType').value='Wealth Management'">Đề xuất hợp tác →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4: Business Finance -->
+      <div class="hop-section">
+        <div class="hop-sec-head">
+          <div class="hop-sec-icon">🏦</div>
+          <div>
+            <div class="section-label">Hợp tác tín dụng</div>
+            <h3>Vay tài chính doanh nghiệp</h3>
+            <p>Dành cho ngân hàng, fintech, công ty tài chính và quỹ tín dụng muốn tiếp cận doanh nghiệp đang có nhu cầu vốn lưu động hoặc tái cơ cấu nợ sau khi giải quyết thuế BHXH.</p>
+          </div>
+        </div>
+        <div class="hop-sec-body">
+          <div class="hop-benefit-grid">
+            <div class="hop-benefit"><div class="hb-icon">🏭</div><h4>Doanh nghiệp đã được thẩm định</h4><p>Khách hàng đã qua quy trình tra cứu và tư vấn, thông tin tài chính sơ bộ đã được xác minh.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">⚡</div><h4>Nhu cầu vốn rõ ràng</h4><p>Doanh nghiệp có nhu cầu vốn cụ thể: bổ sung vốn lưu động, đầu tư mở rộng sau xử lý hồ sơ.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">🔒</div><h4>Quy trình bảo mật</h4><p>Giới thiệu khách hàng qua đầu mối được chỉ định, bảo mật thông tin theo chuẩn ngành tài chính.</p></div>
+            <div class="hop-benefit"><div class="hb-icon">📊</div><h4>Báo cáo định kỳ</h4><p>Theo dõi pipeline giới thiệu, tỷ lệ chuyển đổi và hiệu quả hợp tác theo tháng.</p></div>
+          </div>
+          <div class="hop-cta-row">
+            <span class="hop-tag">Phù hợp: Ngân hàng thương mại · Công ty tài chính · Fintech · Quỹ tín dụng nhân dân</span>
+            <button class="hop-btn" onclick="document.getElementById('adminHopTacForm').style.display='block';document.getElementById('hopFormType').value='Vay tài chính doanh nghiệp'">Liên hệ hợp tác →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partnership contact form -->
+    <div id="adminHopTacForm" style="display:none;margin-top:40px">
+      <div class="hopdong-grid">
+        <div class="hd-why">
+          <h3 style="font-size:18px;font-weight:800;color:var(--ink1);margin-bottom:12px">📬 Gửi thông tin hợp tác</h3>
+          <div class="hd-why-item"><div class="hd-why-icon">⚡</div><div><h4>Phản hồi trong 24h</h4><p>Tiếp nhận và phân loại nhu cầu nhanh chóng</p></div></div>
+          <div class="hd-why-item"><div class="hd-why-icon">🔒</div><div><h4>Bảo mật tuyệt đối</h4><p>Thông tin đối tác được bảo mật theo chuẩn NDA</p></div></div>
+          <div class="hd-why-item"><div class="hd-why-icon">🤝</div><div><h4>Hợp đồng minh bạch</h4><p>Điều khoản rõ ràng, không phí ẩn, không ràng buộc dài hạn</p></div></div>
+        </div>
+        <div class="hd-form-card">
+          <h3>Đăng ký hợp tác</h3>
+          <p class="sub">Điền thông tin để nhận tư vấn về hình thức hợp tác phù hợp</p>
+          <input type="hidden" id="hopFormType" value="">
+          <div class="form-group"><label>Tên tổ chức / cá nhân</label><input type="text" placeholder="Ví dụ: Công ty Luật ABC"></div>
+          <div class="form-group"><label>Số điện thoại *</label><input type="tel" placeholder="0901 234 567"></div>
+          <div class="form-group"><label>Email</label><input type="email" placeholder="email@example.com"></div>
+          <div class="form-group">
+            <label>Hình thức hợp tác quan tâm *</label>
+            <select>
+              <option value="">-- Chọn hình thức --</option>
+              <option>Dịch vụ thuế / pháp lý / kiểm toán</option>
+              <option>Quảng cáo / banner</option>
+              <option>Quản trị tài sản (Wealth Management)</option>
+              <option>Vay tài chính doanh nghiệp</option>
+              <option>Khác</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Mô tả đề xuất hợp tác</label><textarea placeholder="Mô tả ngắn về tổ chức và hình thức hợp tác mong muốn..."></textarea></div>
+          <button class="form-btn" onclick="submitHDForm(this)">Gửi đề xuất hợp tác</button>
+          <p class="form-note">🔒 Thông tin của bạn được bảo mật tuyệt đối. Chúng tôi sẽ liên hệ trong vòng 24 giờ làm việc.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <div>
+        <h2>🔐 Quản trị nội dung</h2>
+        <span id="adminRoleBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-top:4px;display:none"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="adminLogoutBtn" style="display:none;background:none;border:1px solid var(--border);padding:4px 12px;border-radius:8px;font-size:12px;color:var(--ink3);cursor:pointer" onclick="adminLogout()">Đăng xuất</button>
+        <button class="admin-close" onclick="document.getElementById('adminOverlay').classList.remove('open')">✕</button>
+      </div>
+    </div>
+    <div class="admin-tabs" id="adminTabs" style="display:none">
+      <div class="admin-tab active" data-tab="leads" onclick="switchAdminTab('leads',this)">📋 Leads</div>
+      <div class="admin-tab" data-tab="content" onclick="switchAdminTab('content',this)">📝 Đăng bài</div>
+      <div class="admin-tab admin-tab-admin" data-tab="upload" onclick="switchAdminTab('upload',this)">📂 Upload PDF</div>
+      <div class="admin-tab admin-tab-admin" data-tab="users" onclick="switchAdminTab('users',this)">👥 Tài khoản</div>
+    </div>
+    <div class="admin-body">
+      <!-- Login -->
+      <div class="admin-section active" id="asec-login">
+        <div class="admin-login-wrap">
+          <div style="text-align:center;margin-bottom:24px">
+            <div style="width:56px;height:56px;background:var(--a);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px">🔐</div>
+            <h3 style="font-size:18px;font-weight:800;color:var(--ink1)">Đăng nhập quản trị</h3>
+            <p style="font-size:13px;color:var(--ink3);margin-top:4px">Dành cho biên tập viên &amp; quản trị viên</p>
+          </div>
+          <div class="form-group"><label>Tên đăng nhập</label><input type="text" id="adminUser" placeholder="Ví dụ: editor01" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+          <div class="form-group"><label>Mật khẩu</label><input type="password" id="adminPw" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter')adminLogin()"></div>
+          <p id="adminPwError" style="display:none;color:var(--red);font-size:13px;margin-bottom:12px">❌ Tên đăng nhập hoặc mật khẩu không đúng.</p>
+          <button class="admin-btn" onclick="adminLogin()" style="width:100%">Đăng nhập →</button>
+          <p style="font-size:11px;color:var(--ink3);text-align:center;margin-top:12px">Liên hệ quản trị viên nếu quên mật khẩu</p>
+        </div>
+      </div>
+      <!-- Leads -->
+      <div class="admin-section" id="asec-leads">
+        <h4 style="font-size:15px;font-weight:800;color:var(--ink1);margin-bottom:16px">Danh sách leads gửi về <span style="background:var(--a-bg);color:var(--a);font-size:12px;padding:2px 10px;border-radius:20px;margin-left:6px">3 mới</span></h4>
+        <div class="admin-leads">
+          <div class="lead-card"><div class="lead-card-top"><span class="lead-name">Công ty TNHH Thái Bình Dương</span><span class="lead-time">2 giờ trước</span></div><div class="lead-info"><span>📞 0901 234 567</span><span>📋 Tư vấn nợ thuế</span><span class="lead-badge">Mới</span></div></div>
+          <div class="lead-card"><div class="lead-card-top"><span class="lead-name">Nguyễn Văn Hùng (Cá nhân)</span><span class="lead-time">5 giờ trước</span></div><div class="lead-info"><span>📞 0912 345 678</span><span>📋 Gỡ tạm hoãn xuất cảnh</span><span class="lead-badge">Mới</span></div></div>
+          <div class="lead-card"><div class="lead-card-top"><span class="lead-name">Công ty CP Xây dựng Minh Khang</span><span class="lead-time">1 ngày trước</span></div><div class="lead-info"><span>📞 0938 456 789</span><span>📋 Thực thi hồ sơ BHXH</span><span class="lead-badge">Mới</span></div></div>
+          <div class="lead-card" style="opacity:.6"><div class="lead-card-top"><span class="lead-name">Hộ kinh doanh Trần Thị Mai</span><span class="lead-time">3 ngày trước</span></div><div class="lead-info"><span>📞 0977 567 890</span><span>📋 Tư vấn nợ BHXH</span></div></div>
+          <div class="lead-card" style="opacity:.6"><div class="lead-card-top"><span class="lead-name">Công ty TNHH An Phát Group</span><span class="lead-time">5 ngày trước</span></div><div class="lead-info"><span>📞 0965 678 901</span><span>📋 Tra cứu &amp; thẩm định đối tác</span></div></div>
+        </div>
+      </div>
+      <!-- Content -->
+      <div class="admin-section" id="asec-content">
+        <h4 style="font-size:15px;font-weight:800;color:var(--ink1);margin-bottom:16px">Đăng bài pháp lý mới</h4>
+        <div class="admin-form">
+          <div class="form-group"><label>Tiêu đề bài viết</label><input type="text" placeholder="Ví dụ: Thông tư 80/2021/TT-BTC về khai thuế"></div>
+          <div class="form-group"><label>Danh mục</label><select><option>Quy định thuế</option><option>Quy định BHXH</option><option>Xuất cảnh</option><option>Văn bản pháp luật</option></select></div>
+          <div class="form-group"><label>Tóm tắt nội dung</label><textarea rows="3" placeholder="Tóm tắt ngắn gọn nội dung văn bản..."></textarea></div>
+          <div class="form-group"><label>Nội dung chi tiết</label><textarea rows="6" placeholder="Nội dung đầy đủ của bài viết..."></textarea></div>
+          <button class="admin-btn" onclick="this.textContent='✓ Đã lưu bài viết!';this.style.background='var(--teal)'">Lưu &amp; Đăng bài</button>
+        </div>
+      </div>
+      <!-- Upload -->
+      <div class="admin-section" id="asec-upload">
+        <h4 style="font-size:15px;font-weight:800;color:var(--ink1);margin-bottom:16px">Upload file PDF dữ liệu</h4>
+        <div class="upload-zone" onclick="alert('Chọn file PDF để upload')">
+          <div class="upload-zone-icon">📤</div>
+          <h4>Kéo thả file PDF hoặc click để chọn</h4>
+          <p>Hỗ trợ: PDF danh sách nợ thuế, BHXH, xuất cảnh · Tối đa 50MB</p>
+        </div>
+        <div class="upload-list">
+          <div class="upload-item"><div class="upload-item-icon">📄</div><div class="upload-item-name">Danh sach no thue T7-2026.pdf</div><div class="upload-item-size">2.4 MB</div><span class="upload-item-status">Đã xử lý</span></div>
+          <div class="upload-item"><div class="upload-item-icon">📄</div><div class="upload-item-name">BHXH_TP_HCM_T3_2026.pdf</div><div class="upload-item-size">1.8 MB</div><span class="upload-item-status">Đã xử lý</span></div>
+        </div>
+      </div>
+      <!-- Users (admin only) -->
+      <div class="admin-section" id="asec-users">
+        <h4 style="font-size:15px;font-weight:800;color:var(--ink1);margin-bottom:4px">Quản lý tài khoản</h4>
+        <p style="font-size:12px;color:var(--ink3);margin-bottom:16px">Thêm / chỉnh sửa phân quyền biên tập viên và quản trị viên</p>
+        <div class="admin-leads" style="margin-bottom:20px">
+          <div class="lead-card" style="align-items:center">
+            <div class="lead-card-top"><span class="lead-name">admin</span><span style="font-size:11px;font-weight:700;background:#fee2e2;color:#dc2626;padding:2px 10px;border-radius:20px">Quản trị viên</span></div>
+            <div class="lead-info" style="margin-top:6px"><span>📧 admin@tracuu.vn</span><span style="color:var(--teal)">● Đang hoạt động</span></div>
+          </div>
+          <div class="lead-card" style="align-items:center">
+            <div class="lead-card-top"><span class="lead-name">editor01</span><span style="font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 10px;border-radius:20px">Biên tập viên</span></div>
+            <div class="lead-info" style="margin-top:6px"><span>📧 editor@tracuu.vn</span><span style="color:var(--teal)">● Đang hoạt động</span></div>
+          </div>
+        </div>
+        <div class="admin-form" style="border-top:1px solid var(--border);padding-top:16px">
+          <h5 style="font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:12px">➕ Thêm tài khoản mới</h5>
+          <div class="form-group"><label>Tên đăng nhập</label><input type="text" placeholder="Ví dụ: editor02"></div>
+          <div class="form-group"><label>Mật khẩu</label><input type="password" placeholder="Tối thiểu 8 ký tự"></div>
+          <div class="form-group"><label>Phân quyền</label>
+            <select>
+              <option value="editor">Biên tập viên — Đăng bài, xem leads</option>
+              <option value="admin">Quản trị viên — Toàn quyền</option>
+            </select>
+          </div>
+          <button class="admin-btn" onclick="this.textContent='✓ Đã thêm tài khoản!';this.style.background='var(--teal)'">Tạo tài khoản</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP MODAL -->
+<div class="overlay" id="appOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-width:400px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <h3 style="font-size:18px;font-weight:800;color:var(--ink1)">📱 Tải app tracuu</h3>
+      <button class="modal-close" onclick="document.getElementById('appOverlay').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:24px;line-height:1.6">Quét mã QR để tải app theo dõi nợ thuế &amp; BHXH — tương thích iOS &amp; Android.</p>
+    <div style="display:flex;gap:16px;align-items:flex-start">
+      <!-- QR code SVG generated inline -->
+      <div style="background:#fff;border-radius:14px;padding:12px;border:1px solid var(--border);flex-shrink:0">
+        <svg width="140" height="140" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" style="display:block">
+          <!-- Finder pattern TL -->
+          <rect x="10" y="10" width="40" height="40" rx="4" fill="#1a1a2e"/><rect x="18" y="18" width="24" height="24" rx="2" fill="#fff"/><rect x="24" y="24" width="12" height="12" rx="1" fill="#2952e3"/>
+          <!-- Finder pattern TR -->
+          <rect x="90" y="10" width="40" height="40" rx="4" fill="#1a1a2e"/><rect x="98" y="18" width="24" height="24" rx="2" fill="#fff"/><rect x="104" y="24" width="12" height="12" rx="1" fill="#2952e3"/>
+          <!-- Finder pattern BL -->
+          <rect x="10" y="90" width="40" height="40" rx="4" fill="#1a1a2e"/><rect x="18" y="98" width="24" height="24" rx="2" fill="#fff"/><rect x="24" y="104" width="12" height="12" rx="1" fill="#2952e3"/>
+          <!-- Data modules (simulated pattern) -->
+          <g fill="#1a1a2e">
+            <rect x="60" y="10" width="7" height="7" rx="1"/><rect x="70" y="10" width="7" height="7" rx="1"/>
+            <rect x="60" y="20" width="7" height="7" rx="1"/><rect x="80" y="20" width="7" height="7" rx="1"/>
+            <rect x="70" y="30" width="7" height="7" rx="1"/><rect x="80" y="30" width="7" height="7" rx="1"/>
+            <rect x="60" y="40" width="7" height="7" rx="1"/><rect x="80" y="40" width="7" height="7" rx="1"/>
+            <rect x="10" y="60" width="7" height="7" rx="1"/><rect x="20" y="60" width="7" height="7" rx="1"/>
+            <rect x="40" y="60" width="7" height="7" rx="1"/><rect x="60" y="60" width="7" height="7" rx="1"/>
+            <rect x="80" y="60" width="7" height="7" rx="1"/><rect x="100" y="60" width="7" height="7" rx="1"/>
+            <rect x="120" y="60" width="7" height="7" rx="1"/>
+            <rect x="10" y="70" width="7" height="7" rx="1"/><rect x="30" y="70" width="7" height="7" rx="1"/>
+            <rect x="50" y="70" width="7" height="7" rx="1"/><rect x="70" y="70" width="7" height="7" rx="1"/>
+            <rect x="90" y="70" width="7" height="7" rx="1"/><rect x="110" y="70" width="7" height="7" rx="1"/>
+            <rect x="20" y="80" width="7" height="7" rx="1"/><rect x="40" y="80" width="7" height="7" rx="1"/>
+            <rect x="60" y="80" width="7" height="7" rx="1"/><rect x="80" y="80" width="7" height="7" rx="1"/>
+            <rect x="120" y="80" width="7" height="7" rx="1"/>
+            <rect x="60" y="90" width="7" height="7" rx="1"/><rect x="80" y="90" width="7" height="7" rx="1"/>
+            <rect x="100" y="90" width="7" height="7" rx="1"/>
+            <rect x="60" y="100" width="7" height="7" rx="1"/><rect x="70" y="100" width="7" height="7" rx="1"/>
+            <rect x="110" y="100" width="7" height="7" rx="1"/><rect x="120" y="100" width="7" height="7" rx="1"/>
+            <rect x="60" y="110" width="7" height="7" rx="1"/><rect x="80" y="110" width="7" height="7" rx="1"/>
+            <rect x="100" y="110" width="7" height="7" rx="1"/>
+            <rect x="60" y="120" width="7" height="7" rx="1"/><rect x="90" y="120" width="7" height="7" rx="1"/>
+            <rect x="110" y="120" width="7" height="7" rx="1"/>
+          </g>
+          <!-- Center logo -->
+          <rect x="58" y="58" width="24" height="24" rx="5" fill="var(--a)"/>
+          <text x="70" y="75" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff" font-family="sans-serif">tc</text>
+        </svg>
+      </div>
+      <div style="flex:1">
+        <p style="font-size:13px;color:var(--ink3);margin-bottom:12px">Hoặc tải theo nền tảng:</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="#" style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--ink1);text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='var(--a)'" onmouseout="this.style.borderColor='var(--border)'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            <span style="font-size:13px;font-weight:600">App Store (iOS)</span>
+          </a>
+          <a href="#" style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--ink1);text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='var(--a)'" onmouseout="this.style.borderColor='var(--border)'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.3.17.64.22.98.14l12.43-7.17-2.64-2.64-10.77 9.67zm-1.12-19.7C1.75 4.4 1.5 4.83 1.5 5.44v13.12c0 .61.25 1.04.56 1.38l.07.07 7.35-7.35v-.17L2.06 4.06zm17.62 8.27l-2.49-1.44-2.95 2.95 2.95 2.95 2.5-1.44c.71-.41.71-1.61-.01-2.02zM4.16.76c-.34-.08-.68-.03-.98.14l10.64 9.55 2.64-2.64L4.16.76z"/></svg>
+            <span style="font-size:13px;font-weight:600">Google Play (Android)</span>
+          </a>
+        </div>
+        <p style="font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.5">App sẽ ra mắt Q1/2027.<br>Để nhận thông báo sớm:</p>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <input type="email" placeholder="Email của bạn" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink1);font-family:inherit;outline:none">
+          <button onclick="this.previousElementSibling.value='';this.textContent='✓'" style="background:var(--a);color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;border:none;font-family:inherit;cursor:pointer">Đăng ký</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONSULT MODAL -->
+<div class="overlay" id="consultOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" style="max-width:460px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <h3 style="font-size:18px;font-weight:800;color:var(--ink1)">💬 Đặt lịch tư vấn</h3>
+      <button class="modal-close" onclick="document.getElementById('consultOverlay').classList.remove('open')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:20px">Chuyên viên sẽ liên hệ qua Zalo trong vòng 2 giờ làm việc.</p>
+    <div id="consultForm">
+      <div class="form-group">
+        <label>Số điện thoại Zalo *</label>
+        <input type="tel" id="cPhone" placeholder="0901 234 567">
+      </div>
+      <div class="form-group">
+        <label>Tên công ty hoặc Mã số thuế *</label>
+        <input type="text" id="cCompany" placeholder="Ví dụ: Công ty TNHH ABC hoặc 0312345678">
+      </div>
+      <div class="form-group">
+        <label>Nội dung cần tư vấn *</label>
+        <textarea id="cContent" rows="3" style="resize:none;height:80px" placeholder="Ví dụ: Nợ thuế 2,4 tỷ từ 2023, cần giải quyết gấp trước khi xuất cảnh..."></textarea>
+      </div>
+      <button onclick="submitConsult(this)" style="width:100%;background:var(--a);color:#fff;padding:13px;border-radius:11px;font-size:15px;font-weight:700;border:none;font-family:inherit;cursor:pointer;transition:all .2s">Gửi yêu cầu tư vấn →</button>
+      <p style="text-align:center;font-size:12px;color:var(--ink3);margin-top:10px">🔒 Thông tin của bạn được bảo mật tuyệt đối</p>
+    </div>
+    <div id="consultSuccess" style="display:none;text-align:center;padding:20px 0">
+      <div style="font-size:48px;margin-bottom:12px">✅</div>
+      <h4 style="font-size:17px;font-weight:800;color:var(--ink1);margin-bottom:8px">Đã nhận yêu cầu!</h4>
+      <p style="font-size:14px;color:var(--ink2);line-height:1.6">Chuyên viên sẽ liên hệ Zalo <strong id="consultPhoneDisplay"></strong> trong vòng <strong>2 giờ làm việc</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const TAX=[
+  {mst:"3500103104",name:"Công ty Liên Doanh Vũng Tàu Paradise",addr:"Số 1 đường Thùy Vân, Phường 2, TP. Vũng Tàu",amount:2215019851390,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0303830539",name:"Công ty TNHH Thương mại Vận tải và Du lịch Xuyên Việt Oil",addr:"185/4 Cách Mạng Tháng Tám, Phường 5, Quận 3",amount:1978450220000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0302492430",name:"Công ty TNHH Xăng dầu Tây Nam S.W.P",addr:"77 Trần Quốc Thảo, Quận 3",amount:580200000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0300775575",name:"Công ty Cổ phần Phát triển và Kinh doanh Nhà",addr:"42 Trần Phú, Phường 4, Quận 5",amount:522100000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0300581648",name:"Công ty Cổ phần Vận tải Đường sắt Sài Gòn",addr:"1 Nguyễn Thông, Phường 9, Quận 3",amount:314870000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0303610901",name:"Công ty TNHH Đầu tư Địa ốc Nova",addr:"65 Trần Hưng Đạo, Quận 1",amount:289300000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0304188257",name:"Công ty Cổ phần Địa ốc Sài Gòn Thương Tín",addr:"231 Nguyễn Công Trứ, Quận 1",amount:245120000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0302657322",name:"Công ty TNHH Thương mại Dịch vụ Tân Hiệp Phát",addr:"219 Bình Dương, Thành phố Thuận An, Bình Dương",amount:198740000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0305814683",name:"Công ty Cổ phần Xây dựng và Kinh doanh Địa ốc Hòa Bình",addr:"272 Cộng Hòa, Phường 13, Quận Tân Bình",amount:176540000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0301448469",name:"Công ty TNHH Kinh doanh Tổng hợp Đông Nam",addr:"56 Lý Thường Kiệt, Phường 7, Quận Tân Bình",amount:154300000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0300105035",name:"Công ty Cổ phần Bất động sản Thế kỷ",addr:"144 Đinh Tiên Hoàng, Phường 1, Quận Bình Thạnh",amount:139850000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0304208375",name:"Công ty TNHH Sản xuất Thương mại Nhựa Long Thành",addr:"KCN Long Thành, Đồng Nai",amount:125670000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0301714508",name:"Công ty Cổ phần Du lịch và Thương mại Sài Gòn",addr:"23 Lê Lợi, Phường Bến Nghé, Quận 1",amount:118920000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0305671248",name:"Công ty TNHH Vận tải Biển và Dịch vụ Cảng Rồng Xanh",addr:"Cảng Cát Lái, Phường Thạnh Mỹ Lợi, TP. Thủ Đức",amount:108340000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0302841526",name:"Công ty Cổ phần Công nghệ và Phát triển Đô thị Việt",addr:"8 Hoàng Minh Giám, Phường 9, Quận Phú Nhuận",amount:98520000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0303975421",name:"Công ty TNHH Đầu tư Xây dựng Thành Phố Xanh",addr:"321 Điện Biên Phủ, Phường 15, Quận Bình Thạnh",amount:87640000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0304512890",name:"Công ty Cổ phần Thực phẩm và Đồ uống Masan",addr:"12 Nguyễn Đình Chiểu, Quận 1",amount:76320000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0301258674",name:"Công ty TNHH Khai thác Khoáng sản Miền Nam",addr:"234 Tô Hiến Thành, Phường 15, Quận 10",amount:68910000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0305892341",name:"Công ty Cổ phần Truyền thông và Giải trí Việt Nam",addr:"456 Nguyễn Thị Minh Khai, Quận 3",amount:62480000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0303241567",name:"Công ty TNHH Dịch vụ Tài chính và Bảo hiểm An Phát",addr:"78 Trần Hưng Đạo, Phường Nguyễn Cư Trinh, Quận 1",amount:57230000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0304087632",name:"Công ty Cổ phần Phân phối và Bán lẻ Việt Tiến",addr:"159 Hai Bà Trưng, Phường 6, Quận 3",amount:48670000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0302591804",name:"Công ty TNHH Xây dựng và Trang trí Nội thất Đại Thành",addr:"95 Phạm Văn Hai, Phường 3, Quận Tân Bình",amount:41320000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0305127843",name:"Công ty Cổ phần Năng lượng Xanh Sài Gòn",addr:"KCN Hiệp Phước, Huyện Nhà Bè",amount:35840000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0301894562",name:"Công ty TNHH Logistics và Giao nhận Toàn Cầu",addr:"Cảng ICD Trường Thọ, TP. Thủ Đức",amount:29150000000,period:"T7/2026",src:"Cục Thuế TP.HCM"},
+  {mst:"0304762315",name:"Công ty Cổ phần Quảng cáo và Truyền thông Đồng Tâm",addr:"36 Nguyễn Văn Trỗi, Phường 15, Quận Phú Nhuận",amount:22780000000,period:"T7/2026",src:"Cục Thuế TP.HCM"}
+];
+
+const BHXH=[
+  {name:"Công ty CP Tập đoàn Xây dựng Hòa Bình",addr:"271 Hoàng Văn Thụ, Phường 1, Quận Tân Bình",amount:64395739209,workers:1158,months:25,quanly:"BHXH cơ sở Nhiêu Lộc",period:"T3/2026"},
+  {name:"Công ty CP Dịch vụ Bưu chính Viễn thông Sài Gòn",addr:"125 Hai Bà Trưng, Quận 1",amount:41287650000,workers:892,months:18,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty TNHH Thương mại Dịch vụ Thiên Long",addr:"36/4F Ung Văn Khiêm, Phường 25, Quận Bình Thạnh",amount:35124890000,workers:756,months:14,quanly:"BHXH Quận Bình Thạnh",period:"T3/2026"},
+  {name:"Công ty Cổ phần Địa ốc Đất Lành",addr:"188 Đinh Tiên Hoàng, Phường 1, Quận Bình Thạnh",amount:29876540000,workers:643,months:20,quanly:"BHXH TP. Thủ Đức",period:"T3/2026"},
+  {name:"Công ty TNHH Sản xuất Thương mại Việt Hưng",addr:"KCN Bình Chiểu, TP. Thủ Đức",amount:24512300000,workers:512,months:11,quanly:"BHXH TP. Thủ Đức",period:"T3/2026"},
+  {name:"Công ty Cổ phần Du lịch Khách sạn Kim Đô",addr:"133 Nguyễn Huệ, Phường Bến Nghé, Quận 1",amount:21348760000,workers:428,months:16,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty TNHH Công nghệ Thông tin FPT Miền Nam",addr:"Số 3 Công Trường Lam Sơn, Quận 1",amount:18965430000,workers:867,months:8,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty Cổ phần Bán lẻ Kỹ thuật số Việt Nam (Thế Giới Di Động)",addr:"128 Trần Quang Khải, Quận 1",amount:17245680000,workers:2340,months:5,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty TNHH Dệt may Việt Tiến",addr:"7 Lê Thị Hồng Gấm, Quận 1",amount:15876900000,workers:1890,months:6,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty Cổ phần Xây dựng Hạ tầng CII",addr:"Tòa nhà CII, 152 Điện Biên Phủ, Quận Bình Thạnh",amount:14329870000,workers:345,months:12,quanly:"BHXH Quận Bình Thạnh",period:"T3/2026"},
+  {name:"Công ty TNHH Logistics Gemadept",addr:"6 Lê Thánh Tôn, Phường Bến Nghé, Quận 1",amount:12875640000,workers:298,months:9,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty Cổ phần Thủy sản Hùng Vương",addr:"KCN Hiệp Phước, Huyện Nhà Bè",amount:11654320000,workers:1256,months:7,quanly:"BHXH Huyện Nhà Bè",period:"T3/2026"},
+  {name:"Công ty TNHH Nhà hàng Khách sạn Sofitel Sài Gòn",addr:"17 Lê Duẩn, Phường Bến Nghé, Quận 1",amount:10987650000,workers:567,months:13,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty Cổ phần Phát triển Nhà Thủ Đức",addr:"108 Đặng Văn Bi, TP. Thủ Đức",amount:9876540000,workers:234,months:15,quanly:"BHXH TP. Thủ Đức",period:"T3/2026"},
+  {name:"Công ty TNHH Sản xuất Bao bì Việt Thái",addr:"KCN Tân Tạo, Quận Bình Tân",amount:8965430000,workers:678,months:10,quanly:"BHXH Quận Bình Tân",period:"T3/2026"},
+  {name:"Công ty Cổ phần Cảng Bến Nghé",addr:"Số 2 Đường Tôn Đức Thắng, Quận 1",amount:8234560000,workers:456,months:8,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty TNHH Chế biến Thực phẩm Vissan",addr:"420 Nơ Trang Long, Phường 13, Quận Bình Thạnh",amount:7654320000,workers:987,months:6,quanly:"BHXH Quận Bình Thạnh",period:"T3/2026"},
+  {name:"Công ty Cổ phần Môi trường Đô thị TP.HCM",addr:"14 Hoa Lan, Phường 2, Quận Phú Nhuận",amount:6987650000,workers:1678,months:4,quanly:"BHXH Quận Phú Nhuận",period:"T3/2026"},
+  {name:"Công ty TNHH May mặc Xuất khẩu Việt Hà",addr:"KCN Tân Bình, Quận Tân Phú",amount:6123450000,workers:1345,months:5,quanly:"BHXH Quận Tân Phú",period:"T3/2026"},
+  {name:"Công ty Cổ phần Vật liệu Xây dựng SCG Việt Nam",addr:"KCN Hiệp Phước, Huyện Nhà Bè",amount:5678900000,workers:389,months:9,quanly:"BHXH Huyện Nhà Bè",period:"T3/2026"},
+  {name:"Công ty TNHH Siêu thị Co.opmart Việt Nam",addr:"168 Nguyễn Đình Chiểu, Quận 3",amount:5234560000,workers:2156,months:3,quanly:"BHXH Quận 3",period:"T3/2026"},
+  {name:"Công ty Cổ phần Đầu tư Hạ tầng Kỹ thuật TP.HCM (CII)",addr:"Tòa nhà CII Tower, Quận Bình Thạnh",amount:4876540000,workers:198,months:11,quanly:"BHXH Quận Bình Thạnh",period:"T3/2026"},
+  {name:"Công ty TNHH Thiết bị Y tế Medtronic Việt Nam",addr:"Tòa nhà Bitexco, Quận 1",amount:4321870000,workers:145,months:8,quanly:"BHXH Quận 1",period:"T3/2026"},
+  {name:"Công ty Cổ phần Giáo dục Trường Thịnh",addr:"123 Lạc Long Quân, Phường 3, Quận 11",amount:3876540000,workers:267,months:7,quanly:"BHXH Quận 11",period:"T3/2026"},
+  {name:"Công ty TNHH Vận tải Hành khách Phương Trang",addr:"272 Đề Thám, Phường Cô Giang, Quận 1",amount:3245670000,workers:543,months:5,quanly:"BHXH Quận 1",period:"T3/2026"}
+];
+
+const NEWS_ARTICLES=[
+  {id:1,tag:"Thuế",cat:"thue",icon:"📜",title:"Thông tư 80/2021/TT-BTC hướng dẫn thi hành Luật Quản lý thuế",date:"15/07/2026",body:"Bộ Tài chính ban hành Thông tư 80/2021/TT-BTC quy định chi tiết về khai thuế, nộp thuế, hoàn thuế và xử lý vi phạm hành chính về thuế. Doanh nghiệp cần cập nhật để đảm bảo tuân thủ đúng thời hạn nộp và khai báo.",excerpt:"Quy định mới về khai thuế, nộp thuế, hoàn thuế và xử lý vi phạm hành chính."},
+  {id:2,tag:"Xuất cảnh",cat:"xuatcanh",icon:"✈️",title:"Nghị định 126/2020/NĐ-CP: Điều kiện tạm hoãn xuất cảnh do nợ thuế",date:"08/06/2026",body:"Nghị định 126/2020/NĐ-CP quy định rõ đối tượng, điều kiện và thủ tục tạm hoãn xuất cảnh đối với cá nhân, đại diện doanh nghiệp có nợ thuế. Người có nợ thuế trên 10 triệu đồng quá 90 ngày có thể bị áp dụng biện pháp này.",excerpt:"Điều kiện và thủ tục tạm hoãn xuất cảnh với người có nợ thuế quá hạn."},
+  {id:3,tag:"BHXH",cat:"bhxh",icon:"🛡️",title:"Luật BHXH sửa đổi 2024: Quyền lợi người lao động khi doanh nghiệp nợ đóng",date:"22/05/2026",body:"Luật Bảo hiểm xã hội sửa đổi 2024 tăng cường bảo vệ quyền lợi người lao động tại các doanh nghiệp nợ đóng BHXH. Nhà nước sẽ tạm thời chi trả chế độ hưu trí, ốm đau cho người lao động khi doanh nghiệp chưa thể nộp.",excerpt:"Luật BHXH 2024 bảo vệ người lao động tại doanh nghiệp nợ đóng bảo hiểm."},
+  {id:4,tag:"Pháp luật",cat:"phapluat",icon:"⚖️",title:"Hướng dẫn mới về miễn, giảm tiền chậm nộp thuế theo Điều 59 Luật QLT",date:"03/04/2026",body:"Cục Thuế TP.HCM ban hành công văn hướng dẫn áp dụng Điều 59 Luật Quản lý Thuế về miễn, giảm tiền chậm nộp trong trường hợp bất khả kháng. Doanh nghiệp gặp khó khăn do thiên tai, dịch bệnh có thể nộp đơn xin xét miễn giảm.",excerpt:"Hướng dẫn áp dụng miễn, giảm tiền chậm nộp trong trường hợp bất khả kháng."}
+];
+
+const LEGAL_ARTICLES=[
+  ...NEWS_ARTICLES,
+  {id:5,tag:"Thuế",cat:"thue",icon:"📋",title:"Danh sách doanh nghiệp nợ thuế T7/2026 – Cục Thuế TP.HCM",date:"01/08/2026",body:"Cục Thuế TP.HCM công bố danh sách 2.587 doanh nghiệp nợ thuế tính đến T7/2026, tổng số nợ gần 8.200 tỷ đồng. Top 10 doanh nghiệp nợ nhiều nhất có số nợ từ 200 tỷ trở lên.",excerpt:"Cục Thuế TP.HCM công bố danh sách doanh nghiệp nợ thuế T7/2026."},
+  {id:6,tag:"BHXH",cat:"bhxh",icon:"📊",title:"Tình hình nợ BHXH T3/2026 tại TP.HCM: 1.847 đơn vị nợ 3.200 tỷ đồng",date:"15/04/2026",body:"BHXH TP.HCM công bố báo cáo quý I/2026, với 1.847 đơn vị sử dụng lao động đang nợ bảo hiểm xã hội, tổng số tiền nợ trên 3.200 tỷ đồng, ảnh hưởng đến quyền lợi của hơn 124.000 người lao động.",excerpt:"Báo cáo nợ BHXH quý I/2026: 1.847 đơn vị nợ 3.200 tỷ đồng."},
+  {id:7,tag:"Xuất cảnh",cat:"xuatcanh",icon:"🚫",title:"Quy trình xử lý khi bị tạm hoãn xuất cảnh do nợ thuế",date:"20/03/2026",body:"Bài viết hướng dẫn chi tiết các bước xử lý khi cá nhân hoặc đại diện doanh nghiệp bị tạm hoãn xuất cảnh: xác minh thông tin, nộp thuế hoặc đặt cọc đảm bảo, và thủ tục gỡ tạm hoãn khẩn cấp.",excerpt:"Hướng dẫn từng bước xử lý khi bị tạm hoãn xuất cảnh do nợ thuế."},
+  {id:8,tag:"Pháp luật",cat:"phapluat",icon:"📄",title:"Tổng hợp văn bản pháp luật thuế, BHXH hiệu lực từ 2024-2026",date:"01/01/2026",body:"Tổng hợp đầy đủ các văn bản pháp luật về thuế và BHXH có hiệu lực từ năm 2024 đến 2026, bao gồm Luật, Nghị định, Thông tư và Công văn hướng dẫn quan trọng nhất mà doanh nghiệp cần nắm.",excerpt:"Danh sách văn bản pháp luật thuế và BHXH hiệu lực 2024-2026."}
+];
+
+const XUATCANH=[
+  {name:"Nguyễn Văn Hùng",year:"1978",cmnd:"025078001234",reason:"Nợ thuế cá nhân quá hạn 180 ngày, số tiền 2,4 tỷ đồng",authority:"Cục Thuế TP.HCM",effective:"15/01/2026"},
+  {name:"Trần Thị Minh Châu",year:"1982",cmnd:"079082003456",reason:"Đại diện pháp lý DN nợ BHXH 32 tháng",authority:"BHXH TP.HCM",effective:"20/02/2026"},
+  {name:"Lê Quốc Bảo",year:"1975",cmnd:"001075004567",reason:"Nợ thuế GTGT và TNDN, tổng 8,7 tỷ đồng",authority:"Cục Thuế TP.HCM",effective:"05/03/2026"},
+  {name:"Phạm Thị Hương",year:"1985",cmnd:"052085005678",reason:"Người đại diện theo pháp luật - nợ BHXH 28 tháng",authority:"BHXH Quận Bình Thạnh",effective:"12/03/2026"},
+  {name:"Hoàng Minh Tuấn",year:"1980",cmnd:"031080006789",reason:"Trốn thuế doanh nghiệp cá thể, bị xử phạt vi phạm hành chính",authority:"Cục Thuế Quận 7",effective:"01/04/2026"},
+  {name:"Ngô Thị Lan Anh",year:"1990",cmnd:"079090007890",reason:"Nợ tiền thuế xuất nhập khẩu, 4,1 tỷ đồng",authority:"Cục Hải quan TP.HCM",effective:"10/04/2026"},
+  {name:"Vũ Đức Thắng",year:"1972",cmnd:"025072008901",reason:"Nợ thuế đất, thuế nhà, nhiều kỳ liên tiếp",authority:"Chi cục Thuế Huyện Bình Chánh",effective:"22/04/2026"},
+  {name:"Đặng Thị Thu Hằng",year:"1988",cmnd:"079088009012",reason:"Đại diện pháp lý - nợ BHXH và BHYT, 18 tháng",authority:"BHXH TP. Thủ Đức",effective:"05/05/2026"},
+  {name:"Bùi Văn Quang",year:"1976",cmnd:"060076010123",reason:"Gian lận thuế, đang trong thời gian điều tra",authority:"Cục Thuế TP.HCM",effective:"18/05/2026"},
+  {name:"Dương Thị Mỹ Linh",year:"1983",cmnd:"079083011234",reason:"Nợ thuế thu nhập cá nhân, 1,8 tỷ đồng",authority:"Cục Thuế Quận 1",effective:"01/06/2026"},
+  {name:"Trịnh Công Sơn",year:"1969",cmnd:"025069012345",reason:"Chưa hoàn thành nghĩa vụ thuế khi giải thể doanh nghiệp",authority:"Cục Thuế Quận Tân Bình",effective:"15/06/2026"},
+  {name:"Lý Thị Kim Ngân",year:"1991",cmnd:"079091013456",reason:"Nợ phí hải quan và thuế nhập khẩu hàng tiêu dùng",authority:"Cục Hải quan TP.HCM",effective:"25/06/2026"}
+];
+
+const PARTNERS=["Deloitte Vietnam","PwC Việt Nam","KPMG","Ernst & Young","Grant Thornton","BDO Vietnam","Mazars","RSM Vietnam","Baker McKenzie","Russin & Vecchi","VILAF","Vision & Associates","Frasers Law","Indochine Counsel","YKVN Lawyers","LNT & Partners"];
+
+let _curPage='home', _curTab='tax', _newsIdx=0, _legalFilter='all';
+
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(el=>el.classList.remove('active'));
+  const page=document.getElementById('page-'+p);
+  if(page) page.classList.add('active');
+  const nav=document.getElementById('nav-'+p);
+  if(nav) nav.classList.add('active');
+  _curPage=p;
+  window.scrollTo(0,0);
+  document.getElementById('navLinks').classList.remove('open');
+}
+
+function goTracuu(tab){
+  _curTab=tab;
+  goPage('tracuu');
+  switchTab(tab);
+  renderTabResults('');
+}
+
+function switchTab(t,render=true){
+  _curTab=t;
+  document.querySelectorAll('.tc-tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tc-panel').forEach(el=>el.classList.remove('active'));
+  const tab=document.getElementById('tab-'+t);
+  const panel=document.getElementById('panel-'+t);
+  if(tab) tab.classList.add('active');
+  if(panel) panel.classList.add('active');
+  if(render) renderTabResults(document.getElementById('tcSearch').value);
+}
+
+function normalize(s){
+  return s.toLowerCase()
+    .replace(/công ty cổ phần|ctcp|cty cp|ct cp/g,'cp')
+    .replace(/công ty trách nhiệm hữu hạn|công ty tnhh|cty tnhh|cty th/g,'tnhh')
+    .replace(/chi nhánh/g,'cn')
+    .replace(/[àáạảãâầấậẩẫăằắặẳẵ]/g,'a')
+    .replace(/[èéẹẻẽêềếệểễ]/g,'e')
+    .replace(/[ìíịỉĩ]/g,'i')
+    .replace(/[òóọỏõôồốộổỗơờớợởỡ]/g,'o')
+    .replace(/[ùúụủũưừứựửữ]/g,'u')
+    .replace(/[ỳýỵỷỹ]/g,'y')
+    .replace(/đ/g,'d')
+    .replace(/[^a-z0-9\s]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+
+function matchQuery(text,q){
+  const nt=normalize(text),nq=normalize(q);
+  if(!nq)return true;
+  return nq.split(' ').filter(Boolean).every(w=>nt.includes(w));
+}
+
+function fmt(n){
+  if(n>=1e12)return (n/1e12).toFixed(3)+' tỷ';
+  if(n>=1e9)return (n/1e9).toFixed(1)+' tỷ';
+  return (n/1e6).toFixed(0)+' triệu';
+}
+
+function renderTabResults(q){
+  if(_curTab==='tax'){
+    const data=TAX.filter(r=>matchQuery(r.name+' '+r.mst,q||''));
+    const el=document.getElementById('taxCount');
+    if(el)el.textContent='Tìm thấy '+data.length+' kết quả'+(q?' cho "'+q+'"':'');
+    const tbody=document.getElementById('taxBody');
+    if(!tbody)return;
+    if(!data.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="es-icon">🔍</div><p>Không tìm thấy kết quả phù hợp</p></div></td></tr>';return;}
+    tbody.innerHTML=data.map((r,i)=>`<tr onclick="showTaxModal(${TAX.indexOf(r)})">
+      <td style="color:var(--ink3);font-size:13px">${i+1}</td>
+      <td><span style="font-size:12px;font-family:monospace;background:var(--bg3);padding:2px 8px;border-radius:6px">${r.mst}</span></td>
+      <td class="name-cell">${r.name}</td>
+      <td style="font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.addr}</td>
+      <td class="amount-cell">${fmt(r.amount)}</td>
+      <td><span class="badge badge-red">${r.period}</span></td>
+    </tr>`).join('');
+  } else if(_curTab==='bhxh') {
+    const data=BHXH.filter(r=>matchQuery(r.name,q||''));
+    const el=document.getElementById('bhxhCount');
+    if(el)el.textContent='Tìm thấy '+data.length+' kết quả'+(q?' cho "'+q+'"':'');
+    const tbody=document.getElementById('bhxhBody');
+    if(!tbody)return;
+    if(!data.length){tbody.innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="es-icon">🔍</div><p>Không tìm thấy kết quả phù hợp</p></div></td></tr>';return;}
+    tbody.innerHTML=data.map((r,i)=>`<tr onclick="showBhxhModal(${BHXH.indexOf(r)})">
+      <td style="color:var(--ink3);font-size:13px">${i+1}</td>
+      <td class="name-cell">${r.name}</td>
+      <td style="font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.addr}</td>
+      <td class="amount-cell">${fmt(r.amount)}</td>
+      <td style="font-weight:600">${r.workers.toLocaleString()}</td>
+      <td><span class="badge badge-teal">${r.months} tháng</span></td>
+    </tr>`).join('');
+  } else if(_curTab==='xuatcanh') {
+    const data=XUATCANH.filter(r=>matchQuery(r.name+' '+r.cmnd,q||''));
+    const el=document.getElementById('xuatcanhCount');
+    if(el)el.textContent='Tìm thấy '+data.length+' cá nhân'+(q?' cho "'+q+'"':'');
+    const tbody=document.getElementById('xuatcanhBody');
+    if(!tbody)return;
+    if(!data.length){tbody.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="es-icon">🔍</div><p>Không tìm thấy kết quả phù hợp</p></div></td></tr>';return;}
+    tbody.innerHTML=data.map((r,i)=>`<tr>
+      <td style="color:var(--ink3);font-size:13px">${i+1}</td>
+      <td class="name-cell" style="font-weight:700">${r.name}</td>
+      <td style="font-size:13px;text-align:center">${r.year}</td>
+      <td><span style="font-size:12px;font-family:monospace;background:var(--bg3);padding:2px 8px;border-radius:6px">${r.cmnd}</span></td>
+      <td style="font-size:13px;max-width:220px">${r.reason}</td>
+      <td style="font-size:12px;color:var(--ink3)">${r.authority}</td>
+      <td><span class="badge" style="background:rgba(224,48,43,.1);color:var(--red);font-size:11px">${r.effective}</span></td>
+    </tr>`).join('');
+  }
+}
+
+function showTaxModal(idx){
+  const r=TAX[idx];
+  const crossBhxh=BHXH.filter(b=>matchQuery(b.name,r.name.split(' ').slice(2).join(' ')));
+  document.getElementById('modalContent').innerHTML=`
+    <h3>${r.name}</h3>
+    <span class="modal-tag badge-red" style="background:rgba(224,48,43,.1);color:var(--red);margin-bottom:20px;display:inline-block;padding:3px 14px;border-radius:20px;font-size:12px;font-weight:700">Nợ thuế · ${r.period}</span>
+    <div class="modal-rows">
+      <div class="modal-row"><span class="mr-label">Mã số thuế</span><span class="mr-val" style="font-family:monospace">${r.mst}</span></div>
+      <div class="modal-row"><span class="mr-label">Địa chỉ</span><span class="mr-val">${r.addr}</span></div>
+      <div class="modal-row"><span class="mr-label">Số tiền nợ</span><span class="mr-val big">${fmt(r.amount)}</span></div>
+      <div class="modal-row"><span class="mr-label">Kỳ công bố</span><span class="mr-val">${r.period}</span></div>
+      <div class="modal-row"><span class="mr-label">Nguồn</span><span class="mr-val">${r.src}</span></div>
+    </div>
+    <div class="crosscheck-section">
+      <h4>🔍 Đối chiếu nợ BHXH</h4>
+      <div class="cc-result" id="ccResult">Đang tra cứu...</div>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>{
+    const el=document.getElementById('ccResult');
+    if(el) el.innerHTML=crossBhxh.length?
+      crossBhxh.map(b=>`<span class="cc-found">⚠️ Có nợ BHXH: ${b.name} — ${fmt(b.amount)}</span>`).join('<br>'):
+      '<span class="cc-none">✅ Không tìm thấy nợ BHXH tương ứng</span>';
+  },600);
+}
+
+function showBhxhModal(idx){
+  const r=BHXH[idx];
+  const crossTax=TAX.filter(t=>matchQuery(t.name,r.name.split(' ').slice(2).join(' ')));
+  document.getElementById('modalContent').innerHTML=`
+    <h3>${r.name}</h3>
+    <span class="modal-tag" style="background:rgba(14,158,138,.1);color:var(--teal);margin-bottom:20px;display:inline-block;padding:3px 14px;border-radius:20px;font-size:12px;font-weight:700">Nợ BHXH · ${r.period}</span>
+    <div class="modal-rows">
+      <div class="modal-row"><span class="mr-label">Địa chỉ</span><span class="mr-val">${r.addr}</span></div>
+      <div class="modal-row"><span class="mr-label">Số tiền nợ</span><span class="mr-val big">${fmt(r.amount)}</span></div>
+      <div class="modal-row"><span class="mr-label">Số người lao động</span><span class="mr-val">${r.workers.toLocaleString()} người</span></div>
+      <div class="modal-row"><span class="mr-label">Số tháng nợ</span><span class="mr-val">${r.months} tháng</span></div>
+      <div class="modal-row"><span class="mr-label">Cơ quan quản lý</span><span class="mr-val">${r.quanly}</span></div>
+      <div class="modal-row"><span class="mr-label">Kỳ công bố</span><span class="mr-val">${r.period}</span></div>
+    </div>
+    <div class="crosscheck-section">
+      <h4>🔍 Đối chiếu nợ thuế</h4>
+      <div class="cc-result" id="ccResult">Đang tra cứu...</div>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>{
+    const el=document.getElementById('ccResult');
+    if(el) el.innerHTML=crossTax.length?
+      crossTax.map(t=>`<span class="cc-found">⚠️ Có nợ thuế: ${t.name} — ${fmt(t.amount)} (MST: ${t.mst})</span>`).join('<br>'):
+      '<span class="cc-none">✅ Không tìm thấy nợ thuế tương ứng</span>';
+  },600);
+}
+
+function closeModal(e){
+  if(!e||e.target===document.getElementById('overlay')||e.currentTarget===document.querySelector('.modal-close'))
+    document.getElementById('overlay').classList.remove('open');
+}
+
+function doSearch(){
+  const q=document.getElementById('mainSearch').value.trim();
+  const t=document.getElementById('searchType').value;
+  _curTab=t;
+  goPage('tracuu');
+  switchTab(t,false);
+  document.getElementById('tcSearch').value=q;
+  renderTabResults(q);
+}
+
+function showAppModal(){
+  document.getElementById('appOverlay').classList.add('open');
+}
+
+function showConsultModal(){
+  document.getElementById('consultSuccess').style.display='none';
+  document.getElementById('consultForm').style.display='block';
+  document.getElementById('cPhone').value='';
+  document.getElementById('cCompany').value='';
+  document.getElementById('cContent').value='';
+  document.getElementById('consultOverlay').classList.add('open');
+}
+
+function submitConsult(btn){
+  const phone=document.getElementById('cPhone').value.trim();
+  const company=document.getElementById('cCompany').value.trim();
+  const content=document.getElementById('cContent').value.trim();
+  if(!phone||!company||!content){
+    btn.style.background='var(--red)';
+    btn.textContent='Vui lòng điền đầy đủ 3 trường!';
+    setTimeout(()=>{btn.style.background='var(--a)';btn.textContent='Gửi yêu cầu tư vấn →';},2000);
+    return;
+  }
+  document.getElementById('consultPhoneDisplay').textContent=phone;
+  document.getElementById('consultForm').style.display='none';
+  document.getElementById('consultSuccess').style.display='block';
+}
+
+function initNews(){
+  const list=document.getElementById('newsList');
+  const slides=document.getElementById('newsSlides');
+  const dots=document.getElementById('nsDots');
+  if(!list||!slides||!dots)return;
+  list.innerHTML=NEWS_ARTICLES.map((a,i)=>`
+    <div class="news-list-item ${i===0?'active':''}" onclick="showNews(${i})" id="nli${i}">
+      <div class="nli-thumb">${getThumb(a.cat)}</div>
+      <div><div class="nli-date">${a.date}</div><div class="nli-title">${a.title}</div></div>
+    </div>`).join('');
+  slides.innerHTML=NEWS_ARTICLES.map((a,i)=>`
+    <div class="news-slide ${i===0?'active':''}" id="ns${i}">
+      <div class="ns-img">${getThumb(a.cat)}<span class="ns-img-label">${a.tag}</span></div>
+      <div class="ns-title">${a.title}</div>
+      <div class="ns-date">${a.date}</div>
+      <div class="ns-body">${a.body}</div>
+    </div>`).join('');
+  dots.innerHTML=NEWS_ARTICLES.map((_,i)=>`<div class="ns-dot ${i===0?'active':''}" onclick="showNews(${i})"></div>`).join('');
+}
+
+function showNews(i){
+  _newsIdx=i;
+  document.querySelectorAll('.news-list-item').forEach((el,j)=>el.classList.toggle('active',j===i));
+  document.querySelectorAll('.news-slide').forEach((el,j)=>el.classList.toggle('active',j===i));
+  document.querySelectorAll('.ns-dot').forEach((el,j)=>el.classList.toggle('active',j===i));
+}
+
+function newsNav(d){
+  showNews((_newsIdx+d+NEWS_ARTICLES.length)%NEWS_ARTICLES.length);
+}
+
+function initMarquee(){
+  const track=document.getElementById('marqueeTrack');
+  if(!track)return;
+  const all=[...PARTNERS,...PARTNERS];
+  track.innerHTML=all.map(p=>`<div class="partner-logo">${p}</div>`).join('');
+}
+
+function initLegal(){
+  filterLegal('all',null);
+}
+
+const ART_THUMBS={
+  thue:`<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="14" y="12" width="40" height="52" rx="6" fill="var(--a-bg)" stroke="var(--a)" stroke-width="1.5"/>
+    <rect x="22" y="24" width="24" height="3" rx="1.5" fill="var(--a)" opacity=".7"/>
+    <rect x="22" y="32" width="18" height="3" rx="1.5" fill="var(--a)" opacity=".5"/>
+    <rect x="22" y="40" width="20" height="3" rx="1.5" fill="var(--a)" opacity=".5"/>
+    <circle cx="58" cy="54" r="12" fill="var(--a)" opacity=".15"/>
+    <path d="M53 54h10M58 49v10" stroke="var(--a)" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  bhxh:`<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M40 16 C40 16 20 26 20 42 C20 54 29 62 40 66 C51 62 60 54 60 42 C60 26 40 16 40 16Z" fill="var(--teal)" opacity=".12" stroke="var(--teal)" stroke-width="1.5"/>
+    <path d="M32 40 l6 6 l12-12" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="40" cy="40" r="2" fill="none"/>
+  </svg>`,
+  xuatcanh:`<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14 54 L28 40 L38 46 L52 26 L66 26" stroke="var(--a)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".3"/>
+    <path d="M44 18 L62 26 L44 34 L44 18Z" fill="var(--a)" opacity=".7"/>
+    <path d="M44 26 L18 26" stroke="var(--a)" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    <circle cx="30" cy="58" r="4" fill="var(--red)" opacity=".5"/>
+    <path d="M27 58 h6 M30 55 v6" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  phapluat:`<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M40 14 L48 32 L40 30 L32 32 Z" fill="var(--amber)" opacity=".6"/>
+    <line x1="40" y1="30" x2="40" y2="60" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <path d="M24 44 C24 38 32 36 40 38 C48 36 56 38 56 44 C56 50 48 52 40 52 C32 52 24 50 24 44Z" fill="none" stroke="var(--amber)" stroke-width="1.5" opacity=".5"/>
+    <rect x="24" y="60" width="32" height="4" rx="2" fill="var(--amber)" opacity=".4"/>
+  </svg>`
+};
+function getThumb(cat){return ART_THUMBS[cat]||ART_THUMBS.thue;}
+
+function filterLegal(cat,el){
+  _legalFilter=cat;
+  document.querySelectorAll('.legal-cat').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const data=cat==='all'?LEGAL_ARTICLES:LEGAL_ARTICLES.filter(a=>a.cat===cat);
+  const container=document.getElementById('legalArticles');
+  if(!container)return;
+  container.innerHTML=data.map(a=>`
+    <div class="article-card" onclick="showLegalModal(${a.id})">
+      <div class="article-thumb">${getThumb(a.cat)}</div>
+      <div class="article-body">
+        <span class="article-tag">${a.tag}</span>
+        <div class="article-title">${a.title}</div>
+        <div class="article-meta">📅 ${a.date}</div>
+        <div class="article-excerpt">${a.excerpt}</div>
+      </div>
+    </div>`).join('');
+}
+
+function showLegalModal(id){
+  const a=LEGAL_ARTICLES.find(x=>x.id===id);
+  if(!a)return;
+  document.getElementById('modalContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div style="width:64px;height:64px;flex-shrink:0;background:var(--a-bg);border-radius:14px;display:flex;align-items:center;justify-content:center">${getThumb(a.cat)}</div>
+      <div><span style="background:var(--a-bg);color:var(--a);font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px">${a.tag}</span><h3 style="font-size:16px;font-weight:800;color:var(--ink1);margin-top:6px;line-height:1.4">${a.title}</h3></div>
+    </div>
+    <div class="modal-rows" style="margin-bottom:16px">
+      <div class="modal-row"><span class="mr-label">Ngày đăng</span><span class="mr-val">${a.date}</span></div>
+    </div>
+    <p style="font-size:14px;line-height:1.7;color:var(--ink2)">${a.body}</p>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <button onclick="goPage('services');closeModal()" style="background:var(--a);color:#fff;padding:10px 24px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;border:none;font-family:inherit">Tư vấn về vấn đề này →</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function toggleTheme(){
+  const r=document.documentElement;
+  const cur=r.getAttribute('data-theme');
+  r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+}
+
+function submitHomeForm(btn){
+  btn.textContent='✓ Đã gửi yêu cầu!';
+  btn.style.background='rgba(255,255,255,.5)';
+  btn.disabled=true;
+}
+
+function submitHDForm(btn){
+  btn.textContent='✓ Đã gửi yêu cầu tư vấn!';
+  btn.style.background='var(--teal)';
+  btn.disabled=true;
+}
+
+// Init
+initNews();
+initMarquee();
+initLegal();
+switchTab('tax',false);
+renderTabResults('');
+
+/* ── ADMIN PANEL ── */
+let _adminAuthed=false;
+let _adminRole='';
+const ADMIN_ACCOUNTS={
+  'admin':    {pass:'tracuu2026', role:'admin',  label:'Quản trị viên'},
+  'editor01': {pass:'editor2026', role:'editor', label:'Biên tập viên'}
+};
+
+function showAdmin(){
+  if(!_adminAuthed){
+    document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('asec-login').classList.add('active');
+    document.getElementById('adminTabs').style.display='none';
+    document.getElementById('adminLogoutBtn').style.display='none';
+    document.getElementById('adminRoleBadge').style.display='none';
+  }
+  document.getElementById('adminOverlay').classList.add('open');
+}
+
+function adminLogin(){
+  const user=document.getElementById('adminUser').value.trim().toLowerCase();
+  const pw=document.getElementById('adminPw').value;
+  const acc=ADMIN_ACCOUNTS[user];
+  if(acc && pw===acc.pass){
+    _adminAuthed=true;
+    _adminRole=acc.role;
+    document.getElementById('adminTabs').style.display='flex';
+    document.getElementById('adminLogoutBtn').style.display='block';
+    const badge=document.getElementById('adminRoleBadge');
+    badge.textContent=acc.label;
+    badge.style.cssText='display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-top:4px;'
+      +(_adminRole==='admin'?'background:#fee2e2;color:#dc2626':'background:#dbeafe;color:#1d4ed8');
+    document.querySelectorAll('.admin-tab-admin').forEach(t=>{
+      t.style.display=_adminRole==='admin'?'':'none';
+    });
+    document.getElementById('adminPwError').style.display='none';
+    switchAdminTab('leads',document.querySelector('.admin-tab[data-tab="leads"]'));
+  } else {
+    document.getElementById('adminPwError').style.display='block';
+    document.getElementById('adminPw').value='';
+  }
+}
+
+function adminLogout(){
+  _adminAuthed=false; _adminRole='';
+  document.getElementById('adminUser').value='';
+  document.getElementById('adminPw').value='';
+  document.getElementById('adminTabs').style.display='none';
+  document.getElementById('adminLogoutBtn').style.display='none';
+  document.getElementById('adminRoleBadge').style.display='none';
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('asec-login').classList.add('active');
+}
+
+function switchAdminTab(tab,el){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const sec=document.getElementById('asec-'+tab);
+  if(sec)sec.classList.add('active');
+}
+
+// Secret trigger: type "admin" on keyboard anywhere
+(function(){
+  let _buf='';
+  document.addEventListener('keydown',e=>{
+    _buf+=e.key.toLowerCase();
+    if(_buf.length>5)_buf=_buf.slice(-5);
+    if(_buf==='admin')showAdmin();
+  });
+})();
+</script>

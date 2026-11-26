@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# giữ file mẫu biến môi trường trong repo
+!.env.example
+
+/.claude/

@@ -1,0 +1,46 @@
+import type { Metadata } from 'next';
+import TraCuuClient, { type Tab } from '@/components/tracuu/TraCuuClient';
+import { PAGE_SIZE } from '@/lib/config';
+import { getBhxhDebts, getExitBans, getLatestPeriods, getTaxDebts } from '@/lib/data/lookup';
+import { getDataSources } from '@/lib/data/site';
+
+export const metadata: Metadata = {
+  title: 'Tra cứu nợ thuế & BHXH',
+  description:
+    'Tra cứu danh sách doanh nghiệp nợ thuế, nợ BHXH và cá nhân bị tạm hoãn xuất cảnh theo tên hoặc mã số thuế.',
+};
+
+type SearchParams = { tab?: string; q?: string; page?: string };
+
+export default async function TraCuuPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const sp = await searchParams;
+  const tab: Tab = sp.tab === 'bhxh' ? 'bhxh' : sp.tab === 'xuatcanh' ? 'xuatcanh' : 'tax';
+  const q = (sp.q ?? '').slice(0, 200);
+  const page = Math.max(1, Number(sp.page ?? '1') || 1);
+
+  const args = { q, page, pageSize: PAGE_SIZE };
+  const sources = await getDataSources();
+  // Hai truy vấn độc lập nhau: kỳ công bố hỏng thì vẫn phải hiện kết quả tra cứu
+  const [dataResult, periodResult] = await Promise.allSettled([
+    tab === 'bhxh' ? getBhxhDebts(args) : tab === 'xuatcanh' ? getExitBans(args) : getTaxDebts(args),
+    getLatestPeriods(),
+  ]);
+  const initial =
+    dataResult.status === 'fulfilled'
+      ? dataResult.value
+      : { rows: [], total: 0, page, pageSize: PAGE_SIZE };
+  const taxPeriod =
+    periodResult.status === 'fulfilled' ? periodResult.value.taxPeriod : sources.taxPeriodFallback;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="ph-inner">
+          <h2>Tra cứu nợ thuế &amp; BHXH</h2>
+          <p>Nhập tên công ty hoặc mã số thuế để tra cứu tình trạng nợ</p>
+        </div>
+      </div>
+      <TraCuuClient tab={tab} q={q} page={page} initial={initial} taxPeriod={taxPeriod} />
+    </div>
+  );
+}
