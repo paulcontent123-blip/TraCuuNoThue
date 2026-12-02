@@ -30,6 +30,15 @@ export function sanitizeHtml(input: string): string {
   html = html.replace(/<!--[\s\S]*?-->/g, '');
   html = html.replace(/\ssrcdoc\s*=\s*("[^"]*"|'[^']*')/gi, '');
 
+  // Thuộc tính style chỉ giữ lại căn lề (text-align) mà trình soạn thảo tạo ra;
+  // mọi khai báo khác (position, z-index, background...) bị loại để nội dung
+  // không thể phủ lên giao diện trang.
+  html = html.replace(/\sstyle\s*=\s*("([^"]*)"|'([^']*)')/gi, (_m, _q, dq, sq) => {
+    const declarations = String(dq ?? sq ?? '');
+    const align = /(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)/i.exec(declarations);
+    return align ? ` style="text-align:${align[1].toLowerCase()}"` : '';
+  });
+
   return html.trim();
 }
 

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { supabasePublic } from '@/lib/supabase/server';
 import { TABLES } from '@/lib/supabase/env';
+import type { Accent } from '@/lib/types';
 
 /**
  * Nội dung website lấy từ database (bảng tc_partners, tc_services,
@@ -19,7 +20,7 @@ export type DataSources = {
 export type AppInfo = { ios_url: string; android_url: string; launch_note: string; intro: string };
 export type ConsultNote = { lead_time: string; channel: string };
 
-export type Accent = 'blue' | 'teal' | 'amber';
+export type { Accent };
 
 export type ServiceItem = {
   code: string;
@@ -138,11 +139,12 @@ export const getServices = cache(async (): Promise<ServiceItem[]> => {
     .eq('is_active', true)
     .order('sort_order', { ascending: true });
   if (error || !data) return [];
-  return data.map((r) => ({
+  return data.map((r, index) => ({
     code: r.code ?? '',
-    number: r.number ?? '',
+    // Số thứ tự tính theo vị trí hiện tại để luôn liền mạch khi thêm, xoá, đổi thứ tự
+    number: String(index + 1).padStart(2, '0'),
     title: r.title ?? '',
-    homeTitle: r.home_title ?? r.title ?? '',
+    homeTitle: r.home_title || r.title || '',
     summary: r.summary ?? '',
     description: r.description ?? '',
     badgeLabel: r.badge_label ?? '',

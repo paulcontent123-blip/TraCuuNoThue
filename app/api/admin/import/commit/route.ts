@@ -22,7 +22,9 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const parsed = await parseImportFile(dataset, file.name, buffer);
+    const parsed = await parseImportFile(dataset, file.name, buffer, {
+      defaultPeriod: String(form.get('period') ?? ''),
+    });
     if (parsed.missingColumns.length) {
       return NextResponse.json(
         { error: 'File thiếu cột bắt buộc: ' + parsed.missingColumns.join(', ') },

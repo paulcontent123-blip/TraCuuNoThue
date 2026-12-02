@@ -38,7 +38,10 @@ export type Article = {
   cat: ArticleCategory;
   tag: string;
   title: string;
+  /** Ngày hiển thị dd/mm/yyyy */
   date: string;
+  /** Ngày đăng dạng yyyy-mm-dd, dùng cho ô chọn ngày khi sửa bài */
+  publishedAt: string;
   excerpt: string;
   body: string;
 };
@@ -94,4 +97,55 @@ export type Paged<T> = {
   total: number;
   page: number;
   pageSize: number;
+};
+
+// ───────────── Nội dung website do quản trị viên quản lý ─────────────
+
+export type Accent = 'blue' | 'teal' | 'amber';
+
+export type DetailCard = { heading: string; items: string[] };
+
+export type Benefit = { icon: string; title: string; desc: string };
+
+/** Một nhóm dịch vụ trong trang Hỗ trợ (và khối "Hỗ trợ giải quyết" ở trang chủ) */
+export type AdminService = {
+  id: number;
+  code: string;
+  title: string;
+  home_title: string;
+  summary: string;
+  description: string;
+  badge_label: string;
+  accent: Accent;
+  home_bullets: string[];
+  detail_cards: DetailCard[];
+  price_note: string;
+  sort_order: number;
+  is_active: boolean;
+};
+
+/** Một mô hình hợp tác trong trang Hợp tác */
+export type AdminModel = {
+  id: number;
+  code: string;
+  icon: string;
+  label: string;
+  title: string;
+  home_desc: string;
+  description: string;
+  benefits: Benefit[];
+  fit_note: string;
+  cta_label: string;
+  form_value: string;
+  accent: Accent;
+  sort_order: number;
+  is_active: boolean;
+};
+
+/** Một đối tác trong dải logo chạy ở trang chủ */
+export type AdminPartner = {
+  id: number;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
 };

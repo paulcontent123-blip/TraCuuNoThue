@@ -31,7 +31,12 @@ function loadEnv() {
 const env = { ...loadEnv(), ...process.env };
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const key = env.SUPABASE_SERVICE_ROLE_KEY;
-const table = env.SUPABASE_TABLE_ADMIN_USERS || 'admin_users';
+const table = env.SUPABASE_TABLE_ADMIN_USERS || 'tc_admin_users';
+
+if (!table.startsWith('tc_')) {
+  console.error(`Bảng "${table}" không hợp lệ: bảng của tracuu phải bắt đầu bằng "tc_" (tên không tiền tố là bảng của nothue).`);
+  process.exit(1);
+}
 
 const [username, password, roleArg] = process.argv.slice(2);
 const role = roleArg === 'admin' ? 'admin' : 'editor';

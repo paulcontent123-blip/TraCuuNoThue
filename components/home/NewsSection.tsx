@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Thumb } from '@/components/Thumbs';
-import { htmlToText } from '@/lib/sanitize';
+import { htmlToText, looksLikeHtml } from '@/lib/sanitize';
 import type { Article } from '@/lib/types';
 
 export default function NewsSection({ articles }: { articles: Article[] }) {
@@ -11,6 +11,9 @@ export default function NewsSection({ articles }: { articles: Article[] }) {
   if (!articles.length) return null;
   const nav = (d: number) => setIdx((i) => (i + d + articles.length) % articles.length);
   const cur = articles[idx];
+  // Bài văn bản thuần (như bản thiết kế) hiện đủ nội dung; bài soạn bằng trình soạn thảo là HTML
+  // dài nên chỉ hiện phần tóm tắt.
+  const preview = looksLikeHtml(cur.body) ? cur.excerpt || htmlToText(cur.body).slice(0, 300) : cur.body;
 
   return (
     <div className="news-layout">
@@ -40,7 +43,7 @@ export default function NewsSection({ articles }: { articles: Article[] }) {
             </div>
             <div className="ns-title">{cur.title}</div>
             <div className="ns-date">{cur.date}</div>
-            <div className="ns-body">{cur.excerpt || htmlToText(cur.body).slice(0, 300)}</div>
+            <div className="ns-body">{preview}</div>
           </div>
         </div>
         <div className="ns-nav">
