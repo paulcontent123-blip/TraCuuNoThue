@@ -39,75 +39,67 @@ Mở http://localhost:3000
 
 ---
 
-## 2. Tạo bảng trên Supabase
+## 2. Cơ sở dữ liệu (Supabase)
 
-Dự án này **dùng chung project Supabase với nothue**, nên bộ bảng của tracuu có tiền tố `tc_`
-để không đụng tới các bảng cũ (`tax_debts`, `bhxh_debts`, `businesses`, `posts`... giữ nguyên).
+### Nguyên tắc: tracuu chỉ dùng bảng riêng của mình
 
-Vào Supabase Dashboard → **SQL Editor**, dán và chạy:
+Project Supabase này dùng chung với nothue, nhưng **tracuu chỉ đọc và ghi các bảng có tiền tố `tc_`**.
+Các bảng của nothue (`tax_debts`, `bhxh_debts`, `businesses`, `posts`, `faqs`, `contact_requests`,
+`users`...) **không bao giờ bị đụng tới**.
 
-- [`supabase/migrations/0002_tracuu_tables.sql`](supabase/migrations/0002_tracuu_tables.sql) — tạo 7 bảng dữ liệu `tc_*` + index + RLS
-- [`supabase/migrations/20261119000300_site_content.sql`](supabase/migrations/20261119000300_site_content.sql) — 4 bảng nội dung website, nạp sẵn nội dung đang hiển thị
-- [`supabase/migrations/20261126000400_hardening.sql`](supabase/migrations/20261126000400_hardening.sql) — trigger tự điền cột tìm kiếm, bảng chống spam, bảng email đăng ký app
+Quy tắc này được bảo vệ bằng code: tên bảng mặc định đã là `tc_*`, và nếu ai đó cố tình đặt biến
+`SUPABASE_TABLE_*` trỏ vào tên không có tiền tố `tc_` thì ứng dụng từ chối khởi động
+(xem [`lib/supabase/env.ts`](lib/supabase/env.ts)). Vì tracuu ghi dữ liệu bằng service_role,
+đây là lớp chặn để không thể làm hỏng dữ liệu nothue do cấu hình nhầm.
 
-Rồi chuyển dữ liệu từ bảng cũ của nothue sang:
+**Dữ liệu ban đầu: không có.** Các bảng dữ liệu tra cứu, bài viết và liên hệ bắt đầu trống; nhập dữ liệu
+qua panel quản trị (tab Nhập Excel/CSV, Đăng bài) hoặc để khách gửi liên hệ.
 
-```bash
-node scripts/migrate-from-nothue.mjs           # xem trước, không ghi gì
-node scripts/migrate-from-nothue.mjs --apply   # ghi thật
-```
+### Tạo bảng
 
-Script chỉ **đọc** bảng cũ, không sửa/xoá gì. Nó chuyển:
+Chạy lần lượt các file trong [`supabase/migrations/`](supabase/migrations) bằng Supabase Dashboard → **SQL Editor**
+(dán nội dung rồi Run), hoặc bằng `npm run db:push` nếu đã cấu hình `SUPABASE_DB_URL`:
 
-| Bảng cũ (nothue) | → Bảng mới (tracuu) | Ghi chú |
-|---|---|---|
-| `tax_debts` + `businesses` | `tc_tax_debts` | Ghép tên/địa chỉ từ `businesses`, bù số 0 đầu MST, kỳ lấy theo `data_date` |
-| `posts` | `tc_articles` | Map danh mục WordPress → 4 danh mục của tracuu, giữ nội dung HTML |
-| `contact_requests` | `tc_leads` | |
-| `bhxh_debts` | `tc_bhxh_debts` | **Mặc định bỏ qua** — bảng này trùng hệt `tax_debts` (cùng 399 MST, cùng số tiền) và thiếu số lao động, cơ quan quản lý. Thêm `--bhxh` nếu vẫn muốn chuyển |
+1. `20261117000200_tracuu_tables.sql` — 7 bảng dữ liệu + index + RLS
+2. `20261119000300_site_content.sql` — 4 bảng nội dung website (đối tác, dịch vụ, mô hình hợp tác, thiết lập) kèm nội dung mặc định
+3. `20261126000400_hardening.sql` — trigger tự điền cột tìm kiếm, bảng chống spam, bảng email đăng ký app
 
-Tuỳ chọn khác: `--period "T9/2026"` để đặt kỳ công bố cho toàn bộ dòng nợ thuế.
-
-> **Project Supabase trống (không có dữ liệu nothue)?** Dùng
-> [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) (tên bảng không tiền tố)
-> và [`supabase/seed.sql`](supabase/seed.sql), đồng thời xoá các dòng `SUPABASE_TABLE_*` trong `.env.local`.
-
-Các bảng được tạo (tên trong ngoặc là tên thật khi dùng chung project với nothue):
+Các file này chỉ tạo bảng `tc_*` nên chạy được cả trên project Supabase trống lẫn project đang có bảng nothue.
 
 | Bảng | Nội dung |
 |---|---|
-| `tax_debts` (`tc_tax_debts`) | Doanh nghiệp nợ thuế |
-| `bhxh_debts` (`tc_bhxh_debts`) | Đơn vị nợ BHXH |
-| `exit_bans` (`tc_exit_bans`) | Cá nhân bị tạm hoãn/cấm xuất cảnh |
-| `articles` (`tc_articles`) | Bài viết pháp lý |
-| `leads` (`tc_leads`) | Yêu cầu tư vấn / đăng ký hợp tác |
-| `admin_users` (`tc_admin_users`) | Tài khoản quản trị (admin / editor) |
-| `import_batches` (`tc_import_batches`) | Lịch sử nhập Excel/CSV |
-
-Nội dung website (sửa trong Supabase là web đổi theo, không cần sửa code):
-
-| Bảng | Nội dung |
-|---|---|
+| `tc_tax_debts` | Doanh nghiệp nợ thuế |
+| `tc_bhxh_debts` | Đơn vị nợ BHXH |
+| `tc_exit_bans` | Cá nhân bị tạm hoãn/cấm xuất cảnh |
+| `tc_articles` | Bài viết pháp lý |
+| `tc_leads` | Yêu cầu tư vấn / đăng ký hợp tác |
+| `tc_admin_users` | Tài khoản quản trị (admin / editor) |
+| `tc_import_batches` | Lịch sử nhập Excel/CSV |
 | `tc_partners` | Danh sách đối tác chạy ở trang chủ |
-| `tc_services` | 3 nhóm dịch vụ (trang chủ + trang Hỗ trợ) |
+| `tc_services` | Các nhóm dịch vụ (trang chủ + trang Hỗ trợ) |
 | `tc_partnership_models` | Các mô hình hợp tác (trang chủ + trang Hợp tác) |
 | `tc_settings` | Tên thương hiệu, nguồn dữ liệu, lựa chọn trong form, thông tin app |
+| `tc_rate_limits` | Bộ đếm chống spam form và dò mật khẩu |
+| `tc_app_subscribers` | Email đăng ký nhận thông báo khi app ra mắt |
 
-**RLS:** `tax_debts`, `bhxh_debts`, `exit_bans`, `articles` cho đọc công khai (anon key).
-`leads`, `admin_users`, `import_batches` chỉ truy cập được bằng `service_role` phía server.
+**RLS:** `tc_tax_debts`, `tc_bhxh_debts`, `tc_exit_bans`, `tc_articles` và các bảng nội dung website cho đọc
+công khai (anon key). `tc_leads`, `tc_admin_users`, `tc_import_batches`, `tc_rate_limits`,
+`tc_app_subscribers` chỉ truy cập được bằng `service_role` phía server.
 
-### Nếu Supabase sẵn có dùng tên bảng khác
+### Mục Pháp lý: nội dung ban đầu theo bản thiết kế
 
-Không cần sửa code — khai báo biến môi trường trong `.env.local`:
+`node scripts/seed-legal-articles.mjs --apply` nạp 8 bài đúng như trong [design/tracuunothue.html](design/tracuunothue.html)
+(tiêu đề, danh mục, ngày, tóm tắt, nội dung) vào `tc_articles`. Script từ chối chạy khi bảng đã có bài, và với
+`--force` chỉ thêm bài còn thiếu, không ghi đè bài bạn đã sửa.
 
-```
-SUPABASE_TABLE_TAX_DEBTS=ten_bang_cua_ban
-SUPABASE_TABLE_BHXH_DEBTS=...
-```
+Thứ tự bài trên web là **thứ tự đăng, bài mới đăng nằm trên cùng**; ngày hiển thị là ngày ghi trên bài
+(`published_at`), không dùng để xếp thứ tự. Nhờ vậy trang chủ lấy đúng 4 bài đầu như bản thiết kế.
 
-Nếu **tên cột** khác, chỉ cần sửa phần map trong [`lib/data/lookup.ts`](lib/data/lookup.ts)
-(mỗi bảng có một hàm map rõ ràng ở một chỗ duy nhất).
+### Tiện ích chuyển dữ liệu một lần từ nothue (không bắt buộc)
 
+[`scripts/migrate-from-nothue.mjs`](scripts/migrate-from-nothue.mjs) có thể sao chép dữ liệu từ bảng cũ của nothue
+sang bảng `tc_*` (chỉ **đọc** bảng cũ). Không cần chạy nếu bạn muốn tracuu bắt đầu với dữ liệu riêng.
+Script từ chối chạy khi bảng đích đã có dữ liệu.
 ---
 
 ## 3. Tạo tài khoản quản trị
@@ -152,13 +144,64 @@ Cột được chấp nhận:
 - **Nợ BHXH:** Tên doanh nghiệp\*, Số tiền nợ\*, Kỳ\*, Địa chỉ, Số NLĐ, Số tháng, Cơ quan quản lý
 - **Cấm xuất cảnh:** Họ và tên\*, Năm sinh, CMND/CCCD, Lý do, Cơ quan ban hành, Hiệu lực
 
-(\* bắt buộc). Số tiền chấp nhận cả dạng `2.500.000.000` hay `2,500,000,000`.
+(* bắt buộc). Tên cột tiếng Anh cũng được nhận: `MST`, `Company`, `Address`/`Adress`, `Money`, `Month`.
+
+**File không có cột Kỳ?** Điền ô **Kỳ công bố** (ví dụ `T9/2026`) trong form nhập; giá trị này áp dụng cho
+các dòng chưa có kỳ, và bản xem trước tự cập nhật khi bạn đổi kỳ. Cột không dùng cho loại dữ liệu đang chọn
+(ví dụ `Month` khi nhập nợ thuế) được báo là "Cột bỏ qua".
+
+Dòng bị loại sẽ kèm lý do: MST không có chữ số (như `KHONG CO MST`) hoặc không đủ 10/13 chữ số (nợ thuế),
+thiếu trường bắt buộc, hoặc trùng (MST, kỳ) trong cùng file.
+
+Số tiền chấp nhận cả dạng `2.500.000.000` hay `2,500,000,000`.
 Ngày chấp nhận `dd/mm/yyyy` hoặc `yyyy-mm-dd`.
 
 Khi ghi, app tự sinh cột `search_text` (chuỗi không dấu) để tìm kiếm tiếng Việt
 không dấu cho kết quả giống hệt bản mockup.
 
 ---
+
+## 4b. Soạn bài viết và ảnh Cloudinary
+
+Panel quản trị → tab **📝 Đăng bài** có trình soạn thảo với thanh công cụ:
+**B**, *I*, H1–H3, List, căn Trái/Giữa/Phải, Chèn ảnh, Chèn bảng, Quote và **Xóa định dạng**.
+Tick "Hiển thị mục lục" để bài tự có mục lục từ các tiêu đề H1–H3 (cần từ 2 tiêu đề trở lên).
+
+- Nội dung lưu dạng HTML đã làm sạch (bỏ script, iframe, sự kiện onclick...; thuộc tính style chỉ giữ căn lề)
+- Dán từ Word/Google Docs được làm sạch tự động (bỏ style, font, class thừa)
+- Dán ảnh (Ctrl+V) vào bài cũng tự tải lên Cloudinary
+- Tóm tắt để trống thì tự lấy từ đầu bài viết
+
+**Sửa bài viết đã đăng:** trong tab Đăng bài, bấm **Sửa** ở hàng bài cần chỉnh. Bài được nạp vào đúng form đăng bài
+(tiêu đề, danh mục, ngày đăng, tóm tắt, mục lục, nội dung); bài văn bản thuần như 8 bài mẫu ban đầu được chuyển
+thành các đoạn để soạn thảo. Sửa không đổi đường dẫn (slug), thứ tự đăng hay trạng thái hiển thị của bài.
+Quản trị viên và biên tập viên đều sửa được; chỉ quản trị viên được xoá. Lưu xong trang công khai cập nhật ngay.
+
+Ảnh tải lên Cloudinary qua `/api/admin/upload` (chỉ khi đã đăng nhập), nhận JPG/PNG/WebP/GIF
+tối đa 8MB, kiểm tra định dạng thật bằng byte đầu file, và lưu vào folder:
+
+| Loại | Folder mặc định | Đổi bằng biến môi trường |
+|---|---|---|
+| Ảnh trong bài viết | `nothue/article-content` | `CLOUDINARY_FOLDER_CONTENT` |
+| Ảnh đại diện bài | `nothue/article-covers` | `CLOUDINARY_FOLDER_COVER` |
+
+Cần 3 biến `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` trong `.env.local`.
+Ảnh chèn vào bài dùng link đã tối ưu (tự chọn định dạng và chất lượng, tối đa 1600px); GIF giữ nguyên.
+
+## 4c. Quản lý nội dung website từ panel
+
+Quản trị viên (không phải biên tập viên) có 2 tab quản lý nội dung hiển thị công khai:
+
+| Tab | Quản lý | Hiện ở |
+|---|---|---|
+| 🛠️ **Hỗ trợ** | Các nhóm dịch vụ (tiêu đề, mô tả, màu, gạch đầu dòng, thẻ chi tiết, ghi chú phí) và lựa chọn "Nhu cầu hỗ trợ" trong form | Trang Hỗ trợ + khối "Hỗ trợ giải quyết" ở trang chủ + form trang chủ |
+| 🤝 **Hợp tác** | Mô hình hợp tác (tiêu đề, mô tả, lợi ích, màu, nút), danh sách đối tác chạy ở trang chủ, lựa chọn "Hình thức hợp tác" trong form | Trang Hợp tác + khối "Mô hình hợp tác" ở trang chủ + dải đối tác + form |
+
+- Thêm, sửa, xoá, **ẩn/hiện** (ẩn thì khách không thấy nhưng vẫn giữ để bật lại), đổi thứ tự bằng nút ↑ ↓
+- Lưu xong trang công khai **cập nhật ngay**, không phải chờ cache 5 phút
+- Số thứ tự 01, 02, 03 của dịch vụ tự tính theo vị trí nên luôn liền mạch
+- Tiêu đề ngắn ở trang chủ để trống thì tự dùng tiêu đề chính
+- Các thiết lập khác (tên thương hiệu, nguồn dữ liệu, thông tin app, cam kết tư vấn) vẫn sửa trong bảng `tc_settings` trên Supabase
 
 ## 5. Cấu trúc thư mục
 

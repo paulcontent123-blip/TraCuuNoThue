@@ -21,9 +21,9 @@ const SPECS: Record<Dataset, { table: () => string; label: string; fields: Field
     label: 'Nợ thuế',
     fields: [
       { key: 'mst', label: 'Mã số thuế', aliases: ['ma so thue', 'mst', 'tax code', 'ma thue'], required: true },
-      { key: 'name', label: 'Tên doanh nghiệp', aliases: ['ten doanh nghiep', 'ten nguoi nop thue', 'ten dn', 'ten', 'name'], required: true },
-      { key: 'address', label: 'Địa chỉ', aliases: ['dia chi', 'address'] },
-      { key: 'amount', label: 'Số tiền nợ', aliases: ['so tien no', 'tien no', 'so no', 'no thue', 'amount', 'so tien'], type: 'money', required: true },
+      { key: 'name', label: 'Tên doanh nghiệp', aliases: ['ten doanh nghiep', 'ten nguoi nop thue', 'ten cong ty', 'ten dn', 'ten', 'name', 'company', 'company name'], required: true },
+      { key: 'address', label: 'Địa chỉ', aliases: ['dia chi', 'address', 'adress', 'addr'] },
+      { key: 'amount', label: 'Số tiền nợ', aliases: ['so tien no', 'tien no', 'so no', 'no thue', 'amount', 'so tien', 'money', 'debt'], type: 'money', required: true },
       { key: 'period', label: 'Kỳ', aliases: ['ky', 'ky cong bo', 'period', 'thang'], required: true },
       { key: 'source', label: 'Nguồn', aliases: ['nguon', 'source', 'co quan'] },
     ],
@@ -32,11 +32,11 @@ const SPECS: Record<Dataset, { table: () => string; label: string; fields: Field
     table: () => TABLES.bhxhDebts,
     label: 'Nợ BHXH',
     fields: [
-      { key: 'name', label: 'Tên doanh nghiệp', aliases: ['ten doanh nghiep', 'ten don vi', 'ten dn', 'ten', 'name'], required: true },
-      { key: 'address', label: 'Địa chỉ', aliases: ['dia chi', 'address'] },
-      { key: 'amount', label: 'Số tiền nợ', aliases: ['so tien no', 'tien no', 'so no', 'amount', 'so tien'], type: 'money', required: true },
-      { key: 'workers', label: 'Số lao động', aliases: ['so nld', 'so nguoi lao dong', 'so lao dong', 'so ld', 'workers'], type: 'number' },
-      { key: 'months', label: 'Số tháng nợ', aliases: ['so thang', 'so thang no', 'thang no', 'months'], type: 'number' },
+      { key: 'name', label: 'Tên doanh nghiệp', aliases: ['ten doanh nghiep', 'ten don vi', 'ten cong ty', 'ten dn', 'ten', 'name', 'company', 'company name'], required: true },
+      { key: 'address', label: 'Địa chỉ', aliases: ['dia chi', 'address', 'adress', 'addr'] },
+      { key: 'amount', label: 'Số tiền nợ', aliases: ['so tien no', 'tien no', 'so no', 'amount', 'so tien', 'money', 'debt'], type: 'money', required: true },
+      { key: 'workers', label: 'Số lao động', aliases: ['so nld', 'so nguoi lao dong', 'so lao dong', 'so ld', 'workers', 'employees'], type: 'number' },
+      { key: 'months', label: 'Số tháng nợ', aliases: ['so thang', 'so thang no', 'thang no', 'months', 'month'], type: 'number' },
       { key: 'agency', label: 'Cơ quan quản lý', aliases: ['co quan quan ly', 'bhxh quan ly', 'don vi quan ly', 'agency'] },
       { key: 'period', label: 'Kỳ', aliases: ['ky', 'ky cong bo', 'period', 'thang'], required: true },
     ],
@@ -65,6 +65,10 @@ export type ParsedImport = {
   missingColumns: string[];
   /** Số dòng bị loại vì trùng khoá (mst, period) ngay trong file */
   duplicatesRemoved: number;
+  /** Cột trong file không dùng cho loại dữ liệu này nên bị bỏ qua */
+  ignoredColumns: string[];
+  /** Kỳ mặc định đã được áp dụng cho các dòng không có giá trị Kỳ */
+  defaultPeriodApplied: string | null;
   totalRows: number;
 };
 
@@ -210,6 +214,7 @@ export async function parseImportFile(
   dataset: Dataset,
   filename: string,
   buffer: Buffer,
+  options: { defaultPeriod?: string } = {},
 ): Promise<ParsedImport> {
   const spec = SPECS[dataset];
   const matrix = await readTable(filename, buffer);
@@ -218,9 +223,12 @@ export async function parseImportFile(
   }
   const headers = matrix[0];
   const mapping = detectMapping(dataset, headers);
+  // File không có cột Kỳ thì dùng kỳ do người nhập chọn cho toàn bộ file
+  const defaultPeriod = (options.defaultPeriod ?? '').trim().slice(0, 30);
   const missingColumns = spec.fields
-    .filter((f) => f.required && mapping[f.key] === undefined)
+    .filter((f) => f.required && mapping[f.key] === undefined && !(f.key === 'period' && defaultPeriod))
     .map((f) => f.label);
+  let periodFilled = false;
 
   const errors: string[] = [];
   const rows: Record<string, unknown>[] = [];
@@ -232,7 +240,11 @@ export async function parseImportFile(
       let rowOk = true;
       for (const field of spec.fields) {
         const idx = mapping[field.key];
-        const cell = idx === undefined ? '' : String(raw[idx] ?? '').trim();
+        let cell = idx === undefined ? '' : String(raw[idx] ?? '').trim();
+        if (field.key === 'period' && !cell && defaultPeriod) {
+          cell = defaultPeriod;
+          periodFilled = true;
+        }
         if (field.required && !cell) {
           rowOk = false;
           if (errors.length < 20) errors.push(`Dòng ${i + 1}: thiếu "${field.label}"`);
@@ -247,9 +259,20 @@ export async function parseImportFile(
 
       // cột tìm kiếm không dấu — giống hàm normalize() của giao diện
       if (dataset === 'tax') {
-        rec.mst = padCode(String(rec.mst ?? ''), [10, 13]);
+        const rawMst = String(rec.mst ?? '');
+        rec.mst = padCode(rawMst, [10, 13]);
+        // Mã số thuế thật có đúng 10 hoặc 13 chữ số; dòng như "KHONG CO MST" không thể tra cứu theo MST
+        if (rec.mst !== '' && (rec.mst as string).length !== 10 && (rec.mst as string).length !== 13) {
+          if (errors.length < 20) errors.push(`Dòng ${i + 1}: mã số thuế "${rawMst}" không hợp lệ (cần 10 hoặc 13 chữ số)`);
+          continue;
+        }
+        if (rec.mst === '') {
+          if (errors.length < 20) errors.push(`Dòng ${i + 1}: mã số thuế "${rawMst}" không có chữ số nào, đã bỏ qua`);
+          continue;
+        }
         rec.search_text = normalize(`${rec.name ?? ''} ${rec.mst ?? ''}`);
-        if (!rec.source) rec.source = 'Cục Thuế TP.HCM';
+        // Không có cột Nguồn thì để trống, web tự dùng tên cơ quan trong phần thiết lập
+        if (!rec.source) rec.source = null;
       } else if (dataset === 'bhxh') {
         rec.search_text = normalize(String(rec.name ?? ''));
       } else {
@@ -274,10 +297,15 @@ export async function parseImportFile(
     finalRows = [...byKey.values()];
   }
 
+  const usedIndexes = new Set(Object.values(mapping));
+  const ignoredColumns = headers.filter((h, i) => h.trim() !== '' && !usedIndexes.has(i));
+
   return {
     dataset,
     headers,
     mapping,
+    ignoredColumns,
+    defaultPeriodApplied: periodFilled ? defaultPeriod : null,
     rows: finalRows,
     preview: finalRows.slice(0, 10),
     errors,

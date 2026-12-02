@@ -153,12 +153,12 @@ export default async function HomePage() {
               <div className="section-label">Dịch vụ</div>
               <h2 className="section-title">Hỗ trợ giải quyết</h2>
               <p className="section-desc">
-                Ba nhóm dịch vụ hỗ trợ toàn diện từ tư vấn đến thực thi, phù hợp với từng nhu cầu cụ thể.
+                Các nhóm dịch vụ hỗ trợ toàn diện từ tư vấn đến thực thi, phù hợp với từng nhu cầu cụ thể.
               </p>
             </div>
             <div className="support-grid">
               {services.map((s) => (
-                <div className="support-card" key={s.code}>
+                <div className={'support-card accent-' + s.accent} key={s.code}>
                   <div className="sc-num">{s.number}</div>
                   <h3>{s.homeTitle}</h3>
                   <p>{s.summary}</p>

@@ -5,9 +5,11 @@ import LeadsTab from '@/components/admin/LeadsTab';
 import ContentTab from '@/components/admin/ContentTab';
 import ImportTab from '@/components/admin/ImportTab';
 import AccountsTab from '@/components/admin/AccountsTab';
+import SupportTab from '@/components/admin/SupportTab';
+import PartnershipTab from '@/components/admin/PartnershipTab';
 import type { SessionUser } from '@/lib/types';
 
-type Tab = 'leads' | 'content' | 'upload' | 'users';
+type Tab = 'leads' | 'content' | 'support' | 'partner' | 'upload' | 'users';
 
 export default function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -75,7 +77,7 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="admin-panel">
+      <div className={'admin-panel' + (user ? ' is-wide' : '')}>
         <div className="admin-header">
           <div>
             <h2>🔐 Quản trị nội dung</h2>
@@ -128,6 +130,12 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
             </div>
             {isAdmin ? (
               <>
+                <div className={'admin-tab' + (tab === 'support' ? ' active' : '')} onClick={() => setTab('support')}>
+                  🛠️ Hỗ trợ
+                </div>
+                <div className={'admin-tab' + (tab === 'partner' ? ' active' : '')} onClick={() => setTab('partner')}>
+                  🤝 Hợp tác
+                </div>
                 <div className={'admin-tab' + (tab === 'upload' ? ' active' : '')} onClick={() => setTab('upload')}>
                   📂 Nhập Excel/CSV
                 </div>
@@ -218,6 +226,12 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
               </div>
               {isAdmin ? (
                 <>
+                  <div className={'admin-section' + (tab === 'support' ? ' active' : '')}>
+                    {tab === 'support' ? <SupportTab /> : null}
+                  </div>
+                  <div className={'admin-section' + (tab === 'partner' ? ' active' : '')}>
+                    {tab === 'partner' ? <PartnershipTab /> : null}
+                  </div>
                   <div className={'admin-section' + (tab === 'upload' ? ' active' : '')}>
                     {tab === 'upload' ? <ImportTab /> : null}
                   </div>

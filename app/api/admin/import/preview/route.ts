@@ -21,7 +21,9 @@ export async function POST(request: Request) {
 
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
-    const parsed = await parseImportFile(dataset, file.name, buffer);
+    const parsed = await parseImportFile(dataset, file.name, buffer, {
+      defaultPeriod: String(form.get('period') ?? ''),
+    });
     return NextResponse.json({
       dataset,
       filename: file.name,
@@ -30,6 +32,8 @@ export async function POST(request: Request) {
       missingColumns: parsed.missingColumns,
       errors: parsed.errors,
       duplicatesRemoved: parsed.duplicatesRemoved,
+      ignoredColumns: parsed.ignoredColumns,
+      defaultPeriodApplied: parsed.defaultPeriodApplied,
       preview: parsed.preview,
       validRows: parsed.rows.length,
       totalRows: parsed.totalRows,

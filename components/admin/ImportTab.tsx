@@ -12,6 +12,8 @@ type Preview = {
   missingColumns: string[];
   errors: string[];
   duplicatesRemoved: number;
+  ignoredColumns: string[];
+  defaultPeriodApplied: string | null;
   preview: Record<string, unknown>[];
   validRows: number;
   totalRows: number;
@@ -24,8 +26,8 @@ const DATASET_OPTIONS: Array<{ value: Dataset; label: string }> = [
 ];
 
 const COLUMN_HINTS: Record<Dataset, string> = {
-  tax: 'Cột cần có: Mã số thuế, Tên doanh nghiệp, Số tiền nợ, Kỳ (tuỳ chọn: Địa chỉ, Nguồn)',
-  bhxh: 'Cột cần có: Tên doanh nghiệp, Số tiền nợ, Kỳ (tuỳ chọn: Địa chỉ, Số NLĐ, Số tháng, Cơ quan quản lý)',
+  tax: 'Cột cần có: Mã số thuế (MST), Tên doanh nghiệp (Company), Số tiền nợ (Money), Kỳ — nếu file không có cột Kỳ thì điền ô “Kỳ công bố” bên dưới. Tuỳ chọn: Địa chỉ (Address), Nguồn',
+  bhxh: 'Cột cần có: Tên doanh nghiệp (Company), Số tiền nợ (Money), Kỳ (hoặc điền ô “Kỳ công bố”). Tuỳ chọn: Địa chỉ, Số NLĐ, Số tháng (Month), Cơ quan quản lý',
   xuatcanh: 'Cột cần có: Họ và tên (tuỳ chọn: Năm sinh, CMND/CCCD, Lý do, Cơ quan ban hành, Hiệu lực)',
 };
 
@@ -34,6 +36,8 @@ export default function ImportTab() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [replace, setReplace] = useState(false);
+  const [period, setPeriod] = useState('');
+  const fileRef = useRef<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; kind: 'ok' | 'err' } | null>(null);
   const [history, setHistory] = useState<ImportBatch[]>([]);
@@ -53,26 +57,44 @@ export default function ImportTab() {
     void loadHistory();
   }, []);
 
-  const pick = async (f: File | null) => {
-    setFile(f);
-    setPreview(null);
-    setMessage(null);
-    if (!f) return;
+  /** Đọc thử file và hiển thị bản xem trước; dùng cả khi chọn file mới lẫn khi đổi kỳ công bố */
+  const runPreview = async (f: File, per: string) => {
     setBusy(true);
     try {
       const form = new FormData();
       form.set('file', f);
       form.set('dataset', dataset);
+      form.set('period', per);
       const res = await fetch('/api/admin/import/preview', { method: 'POST', body: form });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Không đọc được file.');
       setPreview(json as Preview);
+      setMessage(null);
     } catch (e) {
+      setPreview(null);
       setMessage({ text: e instanceof Error ? e.message : 'Không đọc được file.', kind: 'err' });
     } finally {
       setBusy(false);
     }
   };
+
+  const pick = async (f: File | null) => {
+    fileRef.current = f;
+    setFile(f);
+    setPreview(null);
+    setMessage(null);
+    if (!f) return;
+    await runPreview(f, period);
+  };
+
+  // Đổi kỳ công bố thì đọc lại file để xem trước cập nhật theo (chờ 0,5 giây sau lần gõ cuối)
+  useEffect(() => {
+    const f = fileRef.current;
+    if (!f) return;
+    const timer = window.setTimeout(() => void runPreview(f, period), 500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [period]);
 
   const commit = async () => {
     if (!file || !preview) return;
@@ -83,6 +105,7 @@ export default function ImportTab() {
       form.set('file', file);
       form.set('dataset', preview.dataset);
       form.set('replace', String(replace));
+      form.set('period', period);
       const res = await fetch('/api/admin/import/commit', { method: 'POST', body: form });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Không ghi được dữ liệu.');
@@ -101,6 +124,8 @@ export default function ImportTab() {
     }
   };
 
+  // File không có cột Kỳ và ô Kỳ công bố đang trống: đây là chỗ người dùng cần điền
+  const needsPeriod = !!preview?.missingColumns.includes('Kỳ') && !period.trim();
   const columns = preview?.preview.length ? Object.keys(preview.preview[0]).filter((k) => k !== 'search_text') : [];
 
   return (
@@ -120,6 +145,7 @@ export default function ImportTab() {
             setDataset(e.target.value as Dataset);
             setPreview(null);
             setFile(null);
+            fileRef.current = null;
             if (inputRef.current) inputRef.current.value = '';
           }}
         >
@@ -133,6 +159,23 @@ export default function ImportTab() {
           {COLUMN_HINTS[dataset]}
         </span>
       </div>
+
+      {dataset !== 'xuatcanh' ? (
+        <div className={'period-row' + (needsPeriod ? ' need' : '')}>
+          <label htmlFor="import-period">Kỳ công bố</label>
+          <input
+            id="import-period"
+            type="text"
+            value={period}
+            maxLength={30}
+            placeholder="Ví dụ: T9/2026"
+            onChange={(e) => setPeriod(e.target.value)}
+          />
+          <span className="admin-hint" style={{ margin: 0 }}>
+            Dùng cho các dòng không có cột Kỳ. Để trống nếu trong file đã có cột Kỳ.
+          </span>
+        </div>
+      ) : null}
 
       <div className="upload-zone" onClick={() => inputRef.current?.click()}>
         <div className="upload-zone-icon">📤</div>
@@ -165,8 +208,16 @@ export default function ImportTab() {
           <div className="import-summary">
             <span className="import-chip">Tổng dòng: {fmtNumber(preview.totalRows)}</span>
             <span className="import-chip ok">Hợp lệ: {fmtNumber(preview.validRows)}</span>
-            {preview.totalRows - preview.validRows > 0 ? (
+            {!preview.missingColumns.length && preview.totalRows - preview.validRows > 0 ? (
               <span className="import-chip err">Bỏ qua: {fmtNumber(preview.totalRows - preview.validRows)}</span>
+            ) : null}
+            {preview.defaultPeriodApplied ? (
+              <span className="import-chip ok">Kỳ áp dụng: {preview.defaultPeriodApplied}</span>
+            ) : null}
+            {preview.ignoredColumns.length ? (
+              <span className="import-chip" title="Các cột này không dùng cho loại dữ liệu đang chọn">
+                Cột bỏ qua: {preview.ignoredColumns.join(', ')}
+              </span>
             ) : null}
             {preview.duplicatesRemoved > 0 ? (
               <span className="import-chip err">
@@ -178,6 +229,7 @@ export default function ImportTab() {
           {preview.missingColumns.length ? (
             <div className="form-msg err">
               File thiếu cột bắt buộc: {preview.missingColumns.join(', ')}.
+              {preview.missingColumns.includes('Kỳ') ? ' Hãy điền ô “Kỳ công bố” phía trên, ví dụ T9/2026.' : ''}
               <br />
               Tiêu đề đọc được: {preview.headers.join(' | ')}
             </div>
@@ -233,7 +285,11 @@ export default function ImportTab() {
           </label>
 
           <button className="admin-btn" onClick={commit} disabled={busy || !preview.validRows || !!preview.missingColumns.length}>
-            Ghi {fmtNumber(preview.validRows)} dòng vào Supabase
+            {preview.missingColumns.length
+              ? 'Chưa thể ghi — file còn thiếu cột bắt buộc'
+              : !preview.validRows
+                ? 'Không có dòng hợp lệ để ghi'
+                : `Ghi ${fmtNumber(preview.validRows)} dòng vào Supabase`}
           </button>
         </div>
       ) : null}
