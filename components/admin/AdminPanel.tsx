@@ -7,9 +7,10 @@ import ImportTab from '@/components/admin/ImportTab';
 import AccountsTab from '@/components/admin/AccountsTab';
 import SupportTab from '@/components/admin/SupportTab';
 import PartnershipTab from '@/components/admin/PartnershipTab';
+import SourcesTab from '@/components/admin/SourcesTab';
 import type { SessionUser } from '@/lib/types';
 
-type Tab = 'leads' | 'content' | 'support' | 'partner' | 'upload' | 'users';
+type Tab = 'leads' | 'content' | 'support' | 'partner' | 'upload' | 'sources' | 'users';
 
 export default function AdminPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -139,6 +140,9 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
                 <div className={'admin-tab' + (tab === 'upload' ? ' active' : '')} onClick={() => setTab('upload')}>
                   📂 Nhập Excel/CSV
                 </div>
+                <div className={'admin-tab' + (tab === 'sources' ? ' active' : '')} onClick={() => setTab('sources')}>
+                  🔄 Lấy dữ liệu
+                </div>
                 <div className={'admin-tab' + (tab === 'users' ? ' active' : '')} onClick={() => setTab('users')}>
                   👥 Tài khoản
                 </div>
@@ -234,6 +238,10 @@ export default function AdminPanel({ open, onClose }: { open: boolean; onClose: 
                   </div>
                   <div className={'admin-section' + (tab === 'upload' ? ' active' : '')}>
                     {tab === 'upload' ? <ImportTab /> : null}
+                  </div>
+                  {/* Luôn gắn sẵn để chuyển tab không làm mất dữ liệu đã lấy */}
+                  <div className={'admin-section' + (tab === 'sources' ? ' active' : '')}>
+                    <SourcesTab />
                   </div>
                   <div className={'admin-section' + (tab === 'users' ? ' active' : '')}>
                     {tab === 'users' ? <AccountsTab currentUserId={user.id} /> : null}
