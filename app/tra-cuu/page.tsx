@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { ipFromHeaders, isLookupLimited, LOOKUP_LIMIT_MESSAGE } from '@/lib/data/ratelimit';
 import TraCuuClient, { type Tab } from '@/components/tracuu/TraCuuClient';
 import { PAGE_SIZE } from '@/lib/config';
 import { getBhxhDebts, getExitBans, getLatestPeriods, getTaxDebts } from '@/lib/data/lookup';
@@ -20,9 +22,17 @@ export default async function TraCuuPage({ searchParams }: { searchParams: Promi
 
   const args = { q, page, pageSize: PAGE_SIZE };
   const sources = await getDataSources();
+  // Tra cứu cấm xuất cảnh qua địa chỉ trang cũng phải chịu cùng giới hạn như API
+  const limited = tab === 'xuatcanh' && q !== '' && (await isLookupLimited(ipFromHeaders(await headers()), tab));
   // Hai truy vấn độc lập nhau: kỳ công bố hỏng thì vẫn phải hiện kết quả tra cứu
   const [dataResult, periodResult] = await Promise.allSettled([
-    tab === 'bhxh' ? getBhxhDebts(args) : tab === 'xuatcanh' ? getExitBans(args) : getTaxDebts(args),
+    limited
+      ? Promise.reject(new Error(LOOKUP_LIMIT_MESSAGE))
+      : tab === 'bhxh'
+        ? getBhxhDebts(args)
+        : tab === 'xuatcanh'
+          ? getExitBans(args)
+          : getTaxDebts(args),
     getLatestPeriods(),
   ]);
   const initial =

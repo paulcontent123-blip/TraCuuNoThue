@@ -89,10 +89,21 @@ export async function clearRateLimit(key: string): Promise<void> {
 }
 
 /** Lấy IP người gửi từ header của request */
+export function ipFromHeaders(headers: Headers): string {
+  return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown';
+}
+
 export function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
-  );
+  return ipFromHeaders(request.headers);
+}
+
+export const LOOKUP_LIMIT_MESSAGE = 'Bạn tra cứu quá nhanh, vui lòng thử lại sau ít phút.';
+
+/**
+ * Giới hạn tra cứu theo IP. Danh sách cấm xuất cảnh chặt hơn vì là dữ liệu cá nhân,
+ * tránh bị quét hàng loạt theo tên.
+ */
+export function isLookupLimited(ip: string, tab: string): Promise<boolean> {
+  const exit = tab === 'xuatcanh';
+  return isRateLimited(`lookup:${exit ? 'exit' : 'list'}:${ip}`, { max: exit ? 20 : 120, windowSeconds: 60 });
 }

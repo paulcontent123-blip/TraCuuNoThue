@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
 import { PAGE_SIZE } from '@/lib/config';
 import { getBhxhDebts, getExitBans, getTaxDebts } from '@/lib/data/lookup';
+import { clientIp, isLookupLimited, LOOKUP_LIMIT_MESSAGE } from '@/lib/data/ratelimit';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const tab = url.searchParams.get('tab') ?? 'tax';
   const q = url.searchParams.get('q') ?? '';
   const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
+
+  if (await isLookupLimited(clientIp(request), tab)) {
+    return NextResponse.json({ error: LOOKUP_LIMIT_MESSAGE }, { status: 429 });
+  }
 
   try {
     if (tab === 'bhxh') {
