@@ -63,6 +63,7 @@ Chạy lần lượt các file trong [`supabase/migrations/`](supabase/migration
 1. `20261117000200_tracuu_tables.sql` — 7 bảng dữ liệu + index + RLS
 2. `20261119000300_site_content.sql` — 4 bảng nội dung website (đối tác, dịch vụ, mô hình hợp tác, thiết lập) kèm nội dung mặc định
 3. `20261126000400_hardening.sql` — trigger tự điền cột tìm kiếm, bảng chống spam, bảng email đăng ký app
+4. `20261208000500_protect_exit_bans.sql` — chỉ máy chủ được đọc bảng xuất cảnh (bảng có số CMND/CCCD)
 
 Các file này chỉ tạo bảng `tc_*` nên chạy được cả trên project Supabase trống lẫn project đang có bảng nothue.
 

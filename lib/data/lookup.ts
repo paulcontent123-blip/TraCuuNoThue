@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { PAGE_SIZE } from '@/lib/config';
 import { normalize } from '@/lib/format';
 import { supabasePublic } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { TABLES } from '@/lib/supabase/env';
 import { getDataSources } from '@/lib/data/site';
 import type { BhxhDebt, ExitBan, Paged, TaxDebt } from '@/lib/types';
@@ -130,23 +131,44 @@ export async function getBhxhDebtById(id: string): Promise<BhxhDebt | null> {
 }
 
 // ──────────────────── CẤM / TẠM HOÃN XUẤT CẢNH ────────────────────
+/**
+ * Che số giấy tờ trước khi trả ra ngoài. CCCD 12 số giữ 3 số đầu và 3 số cuối;
+ * số ngắn hơn (CMND 9 số) chỉ giữ 3 số cuối để không dễ đoán phần bị che.
+ */
+function maskIdNumber(value: string): string {
+  const v = value.trim();
+  if (!v) return '';
+  const head = v.length >= 12 ? v.slice(0, 3) : '';
+  const tail = v.length > 3 ? v.slice(-3) : '';
+  return head + '*'.repeat(v.length - head.length - tail.length) + tail;
+}
+
 export async function getExitBans({ q = '', page = 1, pageSize = PAGE_SIZE }: Query = {}): Promise<Paged<ExitBan>> {
-  const sb = supabasePublic();
-  if (!sb) throw new Error(NO_DB);
+  // Bảng này chứa số giấy tờ đầy đủ nên chỉ máy chủ được đọc (không mở cho key công khai)
+  const sb = supabaseAdmin();
+  if (!sb) throw new Error('Chưa cấu hình SUPABASE_SERVICE_ROLE_KEY nên không tra cứu được xuất cảnh.');
   const [from, to] = pageRange(page, pageSize);
   let builder = sb
     .from(TABLES.exitBans)
     .select('id,full_name,birth_year,id_number,reason,authority,effective_from', { count: 'exact' })
     .order('effective_from', { ascending: false })
     .range(from, to);
-  if (q) builder = applyTokens(builder, q);
+
+  // Tên: khớp một phần. Số: phải nhập đủ 9 hoặc 12 số và khớp chính xác, nếu cho khớp
+  // một phần thì có thể dò ra từng chữ số đã che.
+  const tokens = normalize(q).split(' ').filter(Boolean);
+  for (const token of tokens) {
+    if (!/\d/.test(token)) builder = builder.ilike('search_text', '%' + token + '%');
+    else if (/^(\d{9}|\d{12})$/.test(token)) builder = builder.eq('id_number', token);
+    else return { rows: [], total: 0, page, pageSize };
+  }
   const { data, count, error } = await builder;
   if (error) throw new Error('Lỗi tra cứu xuất cảnh: ' + error.message);
   const rows: ExitBan[] = (data ?? []).map((r) => ({
     id: r.id,
     name: r.full_name ?? '',
     year: r.birth_year ?? '',
-    cmnd: r.id_number ?? '',
+    cmnd: maskIdNumber(r.id_number ?? ''),
     reason: r.reason ?? '',
     authority: r.authority ?? '',
     effective: r.effective_from ? formatDmy(r.effective_from) : '',

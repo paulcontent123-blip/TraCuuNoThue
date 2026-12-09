@@ -566,3 +566,12 @@ a.btn-mini{text-decoration:none;display:inline-flex;align-items:center}
 .row-editing{background:var(--a-bg)}
 .row-editing td{border-color:var(--a)}
 .admin-form input[type="date"]{color-scheme:inherit}
+
+/* Menu "Tra cứu": giữ mở khi rê chuột từ chữ xuống danh sách */
+@media(min-width:721px){
+  /* cầu nối vô hình lấp khe hở giữa chữ và khung, để không mất trạng thái hover */
+  .nav-dropdown::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px}
+  /* trễ một chút trước khi đóng, lỡ trượt chuột ra ngoài vẫn quay lại kịp */
+  .nav-dropdown{display:block;visibility:hidden;opacity:0;transition:opacity .15s ease .3s,visibility 0s linear .45s}
+  .nav-has-dropdown:hover .nav-dropdown{visibility:visible;opacity:1;transition:opacity .15s,visibility 0s}
+}
