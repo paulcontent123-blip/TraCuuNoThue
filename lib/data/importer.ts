@@ -315,15 +315,55 @@ export async function parseImportFile(
   };
 }
 
+/** Các cột dùng để coi hai dòng là trùng nhau khi nhập thêm (không xoá dữ liệu cũ) */
+const DUPLICATE_COLUMNS = {
+  bhxh: ['search_text', 'address', 'agency', 'amount', 'workers', 'months', 'period'],
+  xuatcanh: ['search_text', 'birth_year', 'reason', 'effective_from'],
+} as const;
+
+const rowKey = (row: Record<string, unknown>, columns: readonly string[]) =>
+  JSON.stringify(columns.map((c) => String(row[c] ?? '').trim()));
+
+/**
+ * Bỏ những dòng đã có trong database (và dòng lặp ngay trong file).
+ * Bảng nợ thuế không cần: database tự ghi đè theo (mã số thuế, kỳ).
+ */
+async function dropExisting(dataset: 'bhxh' | 'xuatcanh', rows: Record<string, unknown>[]) {
+  const sb = supabaseAdmin()!;
+  const columns = DUPLICATE_COLUMNS[dataset];
+  const seen = new Set<string>();
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await sb
+      .from(SPECS[dataset].table())
+      .select(columns.join(','))
+      .order('id')
+      .range(from, from + size - 1);
+    if (error) throw new Error('Không đọc được dữ liệu cũ để lọc trùng: ' + error.message);
+    for (const row of (data ?? []) as unknown as Record<string, unknown>[]) seen.add(rowKey(row, columns));
+    if (!data || data.length < size) break;
+  }
+  return rows.filter((row) => {
+    const key = rowKey(row, columns);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /** Ghi dữ liệu đã kiểm tra vào Supabase, theo lô 500 dòng */
 export async function commitImport(
   dataset: Dataset,
   rows: Record<string, unknown>[],
   meta: { filename: string; createdBy?: string; replace?: boolean },
-): Promise<{ inserted: number; batch: ImportBatch | null }> {
+): Promise<{ inserted: number; duplicates: number; batch: ImportBatch | null }> {
   const sb = supabaseAdmin();
   if (!sb) throw new Error('Chưa cấu hình SUPABASE_SERVICE_ROLE_KEY nên không thể ghi dữ liệu.');
   const table = SPECS[dataset].table();
+
+  // Nhập thêm: chỉ ghi những dòng chưa có. Khi thay thế toàn bộ thì dữ liệu cũ sẽ bị xoá nên không lọc.
+  const fresh = !meta.replace && dataset !== 'tax' ? await dropExisting(dataset, rows) : rows;
+  const duplicates = rows.length - fresh.length;
 
   // 1. Ghi bản ghi lịch sử TRƯỚC để lấy mốc thời gian do chính database sinh ra.
   //    Mốc này dùng để phân biệt dữ liệu của lần nhập này với dữ liệu cũ.
@@ -346,7 +386,7 @@ export async function commitImport(
 
   // 2. Ghi dữ liệu mới. Mọi dòng đều mang created_at = mốc trên, kể cả dòng
   //    được cập nhật đè, nhờ đó bước xoá ở dưới không đụng vào dữ liệu vừa ghi.
-  const stamped = rows.map((r) => ({ ...r, created_at: stamp }));
+  const stamped = fresh.map((r) => ({ ...r, created_at: stamp }));
   let inserted = 0;
   const size = 500;
   try {
@@ -367,7 +407,7 @@ export async function commitImport(
       .from(TABLES.importBatches)
       .update({
         rows_inserted: inserted,
-        note: `Ghi dở dang rồi gặp lỗi (${inserted}/${rows.length} dòng). Dữ liệu cũ vẫn còn nguyên.`,
+        note: `Ghi dở dang rồi gặp lỗi (${inserted}/${fresh.length} dòng). Dữ liệu cũ vẫn còn nguyên.`,
       })
       .eq('id', batchRow.id);
     throw e;
@@ -393,7 +433,9 @@ export async function commitImport(
   }
 
   // 4. Cập nhật lịch sử cho đúng kết quả cuối cùng.
-  const note = deleted ? 'Thay thế toàn bộ dữ liệu cũ' : 'Thêm vào dữ liệu hiện có';
+  const note = deleted
+    ? 'Thay thế toàn bộ dữ liệu cũ'
+    : 'Thêm vào dữ liệu hiện có' + (duplicates ? `, bỏ qua ${duplicates} dòng đã có` : '');
   const { data: finalBatch } = await sb
     .from(TABLES.importBatches)
     .update({ rows_inserted: inserted, note })
@@ -401,7 +443,7 @@ export async function commitImport(
     .select('id,dataset,filename,rows_total,rows_inserted,note,created_by,created_at')
     .maybeSingle();
 
-  return { inserted, batch: (finalBatch as ImportBatch) ?? (batchRow as ImportBatch) };
+  return { inserted, duplicates, batch: (finalBatch as ImportBatch) ?? (batchRow as ImportBatch) };
 }
 
 export async function listImportBatches(limit = 20): Promise<ImportBatch[]> {

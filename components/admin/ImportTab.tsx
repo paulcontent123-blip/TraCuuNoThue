@@ -110,7 +110,7 @@ export default function ImportTab() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Không ghi được dữ liệu.');
       setMessage({
-        text: `✓ Đã ghi ${fmtNumber(json.inserted)} dòng vào Supabase${json.skipped ? ` (bỏ qua ${json.skipped} dòng lỗi)` : ''}.`,
+        text: `✓ Đã ghi ${fmtNumber(json.inserted)} dòng vào Supabase${json.skipped ? ` (bỏ qua ${json.skipped} dòng lỗi)` : ''}${json.duplicates ? `, không ghi lại ${fmtNumber(json.duplicates)} dòng đã có` : ''}.`,
         kind: 'ok',
       });
       setFile(null);

@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       inserted: result.inserted,
+      duplicates: result.duplicates,
       skipped: parsed.totalRows - parsed.rows.length,
       batch: result.batch,
     });
