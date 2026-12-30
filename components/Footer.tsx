@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import type { DataSources, SiteInfo } from '@/lib/data/site';
+import type { SiteInfo } from '@/lib/data/site';
 import { useUi } from '@/components/UiProvider';
 import { BHXH_ENABLED } from '@/lib/config';
 
-type Props = { site: SiteInfo; sources: DataSources; taxPeriod: string; bhxhPeriod: string };
+type Props = { site: SiteInfo; taxPeriod: string; bhxhPeriod: string };
 
-export default function Footer({ site, sources, taxPeriod, bhxhPeriod }: Props) {
+export default function Footer({ site, taxPeriod, bhxhPeriod }: Props) {
   const { openAdmin } = useUi();
 
   return (
@@ -59,10 +59,6 @@ export default function Footer({ site, sources, taxPeriod, bhxhPeriod }: Props) 
         </div>
       </div>
       <div className="footer-bottom">
-        <p>
-          © {new Date().getFullYear()} {site.domain} · Dữ liệu từ {sources.tax}
-          {BHXH_ENABLED ? <> &amp; {sources.bhxh}</> : null}
-        </p>
         <p>
           Cập nhật: {taxPeriod} (Thuế) ·{' '}
           {BHXH_ENABLED ? <>{bhxhPeriod} (BHXH) · </> : null}

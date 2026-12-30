@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <UiProvider appInfo={appInfo} consultNote={consultNote}>
           <Nav site={site} sources={sources} taxPeriod={taxPeriod} bhxhPeriod={bhxhPeriod} />
           {children}
-          <Footer site={site} sources={sources} taxPeriod={taxPeriod} bhxhPeriod={bhxhPeriod} />
+          <Footer site={site} taxPeriod={taxPeriod} bhxhPeriod={bhxhPeriod} />
         </UiProvider>
       </body>
     </html>
