@@ -2,6 +2,7 @@ import Link from 'next/link';
 import HeroSearch from '@/components/home/HeroSearch';
 import HomeLeadForm from '@/components/home/HomeLeadForm';
 import NewsSection from '@/components/home/NewsSection';
+import { BHXH_ENABLED } from '@/lib/config';
 import { getLatestArticles } from '@/lib/data/articles';
 import { getHomeStats } from '@/lib/data/lookup';
 import {
@@ -54,7 +55,7 @@ export default async function HomePage() {
           bảo hiểm xã hội
         </h1>
         <p>
-          Dữ liệu từ {sources.tax} và {sources.bhxh}. Tìm kiếm tên công ty hoặc mã số thuế để kiểm tra tình trạng nợ.
+          Dữ liệu từ {sources.tax}. Nhập số CCCD hoặc mã số thuế để kiểm tra tình trạng nợ.
         </p>
         <HeroSearch />
       </div>
@@ -67,25 +68,29 @@ export default async function HomePage() {
               <div className="stat-num">{fmtNumber(stats.taxCount)}</div>
               <div className="stat-lbl">Doanh nghiệp nợ thuế</div>
             </div>
-            <div className="stat-item">
-              <div className="stat-num">{fmtNumber(stats.bhxhCount)}</div>
-              <div className="stat-lbl">Doanh nghiệp nợ BHXH</div>
-            </div>
+            {BHXH_ENABLED && stats.bhxhCount > 0 ? (
+              <div className="stat-item">
+                <div className="stat-num">{fmtNumber(stats.bhxhCount)}</div>
+                <div className="stat-lbl">Doanh nghiệp nợ BHXH</div>
+              </div>
+            ) : null}
             <div className="stat-item">
               <div className="stat-num">{stats.taxPeriod}</div>
               <div className="stat-lbl">Dữ liệu thuế mới nhất</div>
             </div>
-            <div className="stat-item">
-              <div className="stat-num">{stats.bhxhPeriod}</div>
-              <div className="stat-lbl">Dữ liệu BHXH mới nhất</div>
-            </div>
+            {BHXH_ENABLED && stats.bhxhCount > 0 ? (
+              <div className="stat-item">
+                <div className="stat-num">{stats.bhxhPeriod}</div>
+                <div className="stat-lbl">Dữ liệu BHXH mới nhất</div>
+              </div>
+            ) : null}
           </div>
 
           <div className="section-head">
             <div className="section-label">Chuyên sâu</div>
             <h2 className="section-title">Tra cứu chuyên sâu</h2>
             <p className="section-desc">
-              Ba mảng tra cứu nghiệp vụ được xây dựng độc lập, dành cho doanh nghiệp, kế toán và pháp lý.
+              Các mảng tra cứu nghiệp vụ được xây dựng độc lập, dành cho doanh nghiệp, kế toán và pháp lý.
             </p>
           </div>
           <div className="cards-3">
@@ -97,16 +102,18 @@ export default async function HomePage() {
                 Tra cứu ngay <span>→</span>
               </div>
             </Link>
-            <Link href="/tra-cuu?tab=bhxh" className="card">
-              <div className="card-icon">🛡️</div>
-              <h3>Tra cứu nợ BHXH</h3>
-              <p>
-                Tra cứu danh sách doanh nghiệp nợ bảo hiểm xã hội, ảnh hưởng trực tiếp đến quyền lợi người lao động.
-              </p>
-              <div className="card-arrow">
-                Tra cứu ngay <span>→</span>
-              </div>
-            </Link>
+            {BHXH_ENABLED ? (
+              <Link href="/tra-cuu?tab=bhxh" className="card">
+                <div className="card-icon">🛡️</div>
+                <h3>Tra cứu nợ BHXH</h3>
+                <p>
+                  Tra cứu danh sách doanh nghiệp nợ bảo hiểm xã hội, ảnh hưởng trực tiếp đến quyền lợi người lao động.
+                </p>
+                <div className="card-arrow">
+                  Tra cứu ngay <span>→</span>
+                </div>
+              </Link>
+            ) : null}
             <Link href="/phap-ly" className="card">
               <div className="card-icon">✈️</div>
               <h3>Tạm hoãn &amp; cấm xuất cảnh</h3>

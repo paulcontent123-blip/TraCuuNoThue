@@ -9,6 +9,12 @@
 /** Số dòng mỗi trang của bảng tra cứu */
 export const PAGE_SIZE = 25;
 
+/** Bật/tắt mục tra cứu nợ BHXH */
+export const BHXH_ENABLED: boolean = true;
+
+/** MST 10 hoặc 13 số, CCCD 12 số */
+export const TAX_ID_PATTERN = /^(\d{10}|\d{12}|\d{13})$/;
+
 /** Nhãn danh mục bài viết — gắn với ràng buộc CHECK của cột category */
 export const CATEGORY_LABELS: Record<string, string> = {
   thue: 'Quy định thuế',

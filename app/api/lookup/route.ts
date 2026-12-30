@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PAGE_SIZE } from '@/lib/config';
+import { BHXH_ENABLED, PAGE_SIZE } from '@/lib/config';
 import { getBhxhDebts, getExitBans, getTaxDebts } from '@/lib/data/lookup';
 import { clientIp, isLookupLimited, LOOKUP_LIMIT_MESSAGE } from '@/lib/data/ratelimit';
 
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    if (tab === 'bhxh') {
+    if (tab === 'bhxh' && BHXH_ENABLED) {
       const data = await getBhxhDebts({ q, page, pageSize: PAGE_SIZE });
       return NextResponse.json(data);
     }

@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DetailModal, { type DetailTarget } from '@/components/tracuu/DetailModal';
-import { PAGE_SIZE } from '@/lib/config';
-import { fmt, fmtNumber } from '@/lib/format';
+import { BHXH_ENABLED, PAGE_SIZE } from '@/lib/config';
+import { fmt, fmtNumber, parseLookupCode } from '@/lib/format';
 import type { BhxhDebt, ExitBan, Paged, TaxDebt } from '@/lib/types';
 
 export type Tab = 'tax' | 'bhxh' | 'xuatcanh';
@@ -14,12 +14,13 @@ type Props = {
   q: string;
   page: number;
   initial: Paged<TaxDebt> | Paged<BhxhDebt> | Paged<ExitBan>;
+  initialError: string;
   taxPeriod: string;
 };
 
 type AnyRow = TaxDebt | BhxhDebt | ExitBan;
 
-export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props) {
+export default function TraCuuClient({ tab, q, page, initial, initialError, taxPeriod }: Props) {
   const router = useRouter();
   const [curTab, setCurTab] = useState<Tab>(tab);
   const [query, setQuery] = useState(q);
@@ -27,7 +28,9 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
   const [rows, setRows] = useState<AnyRow[]>(initial.rows as AnyRow[]);
   const [total, setTotal] = useState(initial.total);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
+  /** Từ khoá ứng với kết quả đang hiển thị (khác `query` trong lúc đang gõ) */
+  const [shownQuery, setShownQuery] = useState(q);
   const [target, setTarget] = useState<DetailTarget>(null);
   const firstRender = useRef(true);
   const reqId = useRef(0);
@@ -51,6 +54,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
       if (myId !== reqId.current) return;
       setRows(json.rows as AnyRow[]);
       setTotal(json.total as number);
+      setShownQuery(search);
     } catch (e) {
       if (myId !== reqId.current) return;
       setError(e instanceof Error ? e.message : 'Lỗi tra cứu.');
@@ -75,8 +79,9 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
     setRows(initial.rows as AnyRow[]);
     setTotal(initial.total);
     setLoading(false);
-    setError('');
-  }, [tab, q, page, initial]);
+    setError(initialError);
+    setShownQuery(q);
+  }, [tab, q, page, initial, initialError]);
 
   // Gõ tới đâu tìm tới đó (debounce 300ms), đồng bộ URL để chia sẻ được
   useEffect(() => {
@@ -113,6 +118,16 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const offset = (curPage - 1) * PAGE_SIZE;
+  const lookup = parseLookupCode(shownQuery);
+  const emptyMessage = error
+    ? 'Không tra cứu được, vui lòng thử lại sau'
+    : lookup.kind === 'invalid'
+      ? 'Nhập đủ số CCCD (12 số) hoặc mã số thuế (10 hoặc 13 số)'
+      : curTab === 'bhxh' && lookup.kind === 'cccd'
+        ? 'CCCD ' + lookup.code + ' là cá nhân, không có nợ BHXH'
+        : lookup.kind === 'empty'
+          ? 'Hiện tại chưa có dữ liệu'
+          : 'Hiện tại chưa có dữ liệu về ' + (lookup.kind === 'cccd' ? 'CCCD ' : 'MST ') + lookup.code;
   const countLabel =
     curTab === 'xuatcanh'
       ? 'Tìm thấy ' + fmtNumber(total) + ' cá nhân'
@@ -123,7 +138,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
       <div className="tc-controls">
         <input
           type="text"
-          placeholder="Tên, mã số thuế, hoặc họ tên cá nhân..."
+          placeholder="Nhập số CCCD hoặc mã số thuế..."
           value={query}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -131,9 +146,11 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
           <div className={'tc-tab' + (curTab === 'tax' ? ' active' : '')} onClick={() => switchTab('tax')}>
             🏦 Nợ thuế
           </div>
-          <div className={'tc-tab' + (curTab === 'bhxh' ? ' active' : '')} onClick={() => switchTab('bhxh')}>
-            🛡️ Nợ BHXH
-          </div>
+          {BHXH_ENABLED ? (
+            <div className={'tc-tab' + (curTab === 'bhxh' ? ' active' : '')} onClick={() => switchTab('bhxh')}>
+              🛡️ Nợ BHXH
+            </div>
+          ) : null}
           <div className={'tc-tab' + (curTab === 'xuatcanh' ? ' active' : '')} onClick={() => switchTab('xuatcanh')}>
             ✈️ Cấm xuất cảnh
           </div>
@@ -156,6 +173,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
           >
             ⚠️ <strong>Lưu ý:</strong> Dữ liệu này là tổng hợp từ các thông báo công khai của Cục Thuế và Cục Xuất nhập
             cảnh. Chỉ mang tính tham khảo. Cập nhật: {taxPeriod}.
+            {lookup.kind === 'mst' && rows.length ? ' Kết quả theo mã số thuế có thể được dò theo tên công ty ghi trong lý do.' : ''}
           </div>
         ) : null}
 
@@ -183,7 +201,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
                 {loading ? (
                   <LoadingRow cols={6} />
                 ) : !rows.length ? (
-                  <EmptyRow cols={6} />
+                  <EmptyRow cols={6} message={emptyMessage} />
                 ) : (
                   (rows as TaxDebt[]).map((r, i) => (
                     <tr key={r.id} onClick={() => setTarget({ type: 'tax', id: String(r.id) })}>
@@ -207,6 +225,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
               <thead>
                 <tr>
                   <th>#</th>
+                  <th>Mã số thuế</th>
                   <th>Tên doanh nghiệp</th>
                   <th>Địa chỉ</th>
                   <th>Số tiền nợ</th>
@@ -216,13 +235,16 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
               </thead>
               <tbody>
                 {loading ? (
-                  <LoadingRow cols={6} />
+                  <LoadingRow cols={7} />
                 ) : !rows.length ? (
-                  <EmptyRow cols={6} />
+                  <EmptyRow cols={7} message={emptyMessage} />
                 ) : (
                   (rows as BhxhDebt[]).map((r, i) => (
                     <tr key={r.id} onClick={() => setTarget({ type: 'bhxh', id: String(r.id) })}>
                       <td style={{ color: 'var(--ink3)', fontSize: 13 }}>{offset + i + 1}</td>
+                      <td>
+                        <span className="mono-chip">{r.mst}</span>
+                      </td>
                       <td className="name-cell">{r.name}</td>
                       <td className="addr-cell">{r.addr}</td>
                       <td className="amount-cell">{fmt(r.amount)}</td>
@@ -252,7 +274,7 @@ export default function TraCuuClient({ tab, q, page, initial, taxPeriod }: Props
                 {loading ? (
                   <LoadingRow cols={7} />
                 ) : !rows.length ? (
-                  <EmptyRow cols={7} />
+                  <EmptyRow cols={7} message={emptyMessage} />
                 ) : (
                   (rows as ExitBan[]).map((r, i) => (
                     <tr key={r.id} style={{ cursor: 'default' }}>
@@ -335,13 +357,13 @@ function LoadingRow({ cols }: { cols: number }) {
   );
 }
 
-function EmptyRow({ cols }: { cols: number }) {
+function EmptyRow({ cols, message }: { cols: number; message: string }) {
   return (
     <tr style={{ cursor: 'default' }}>
       <td colSpan={cols}>
         <div className="empty-state">
           <div className="es-icon">🔍</div>
-          <p>Không tìm thấy kết quả phù hợp</p>
+          <p>{message}</p>
         </div>
       </td>
     </tr>

@@ -2,21 +2,21 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { ipFromHeaders, isLookupLimited, LOOKUP_LIMIT_MESSAGE } from '@/lib/data/ratelimit';
 import TraCuuClient, { type Tab } from '@/components/tracuu/TraCuuClient';
-import { PAGE_SIZE } from '@/lib/config';
+import { BHXH_ENABLED, PAGE_SIZE } from '@/lib/config';
 import { getBhxhDebts, getExitBans, getLatestPeriods, getTaxDebts } from '@/lib/data/lookup';
 import { getDataSources } from '@/lib/data/site';
 
 export const metadata: Metadata = {
   title: 'Tra cứu nợ thuế & BHXH',
   description:
-    'Tra cứu danh sách doanh nghiệp nợ thuế, nợ BHXH và cá nhân bị tạm hoãn xuất cảnh theo tên hoặc mã số thuế.',
+    'Tra cứu nợ thuế theo mã số thuế hoặc CCCD, và danh sách cá nhân bị tạm hoãn xuất cảnh.',
 };
 
 type SearchParams = { tab?: string; q?: string; page?: string };
 
 export default async function TraCuuPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const tab: Tab = sp.tab === 'bhxh' ? 'bhxh' : sp.tab === 'xuatcanh' ? 'xuatcanh' : 'tax';
+  const tab: Tab = sp.tab === 'bhxh' && BHXH_ENABLED ? 'bhxh' : sp.tab === 'xuatcanh' ? 'xuatcanh' : 'tax';
   const q = (sp.q ?? '').slice(0, 200);
   const page = Math.max(1, Number(sp.page ?? '1') || 1);
 
@@ -47,10 +47,17 @@ export default async function TraCuuPage({ searchParams }: { searchParams: Promi
       <div className="page-header">
         <div className="ph-inner">
           <h2>Tra cứu nợ thuế &amp; BHXH</h2>
-          <p>Nhập tên công ty hoặc mã số thuế để tra cứu tình trạng nợ</p>
+          <p>Nhập số CCCD hoặc mã số thuế để tra cứu tình trạng nợ</p>
         </div>
       </div>
-      <TraCuuClient tab={tab} q={q} page={page} initial={initial} taxPeriod={taxPeriod} />
+      <TraCuuClient
+        tab={tab}
+        q={q}
+        page={page}
+        initial={initial}
+        initialError={dataResult.status === 'rejected' ? (limited ? LOOKUP_LIMIT_MESSAGE : 'Lỗi tra cứu.') : ''}
+        taxPeriod={taxPeriod}
+      />
     </div>
   );
 }

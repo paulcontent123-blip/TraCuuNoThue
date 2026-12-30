@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
-import { PAGE_SIZE } from '@/lib/config';
-import { normalize } from '@/lib/format';
+import { BHXH_ENABLED, PAGE_SIZE } from '@/lib/config';
+import { normalize, parseLookupCode } from '@/lib/format';
 import { supabasePublic } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { TABLES } from '@/lib/supabase/env';
@@ -37,7 +37,12 @@ function formatDmy(value: string): string {
 }
 
 // ─────────────────────────── NỢ THUẾ ───────────────────────────
-export async function getTaxDebts({ q = '', page = 1, pageSize = PAGE_SIZE }: Query = {}): Promise<Paged<TaxDebt>> {
+export async function getTaxDebts({
+  q = '',
+  page = 1,
+  pageSize = PAGE_SIZE,
+  byName = false,
+}: Query & { byName?: boolean } = {}): Promise<Paged<TaxDebt>> {
   const sb = supabasePublic();
   if (!sb) throw new Error(NO_DB);
   const [from, to] = pageRange(page, pageSize);
@@ -46,7 +51,15 @@ export async function getTaxDebts({ q = '', page = 1, pageSize = PAGE_SIZE }: Qu
     .select('id,mst,name,address,amount,period,source', { count: 'exact' })
     .order('amount', { ascending: false })
     .range(from, to);
-  if (q) builder = applyTokens(builder, q);
+  // Người dùng chỉ tìm được bằng MST / CCCD và phải khớp đủ số.
+  // Tìm theo tên (byName) chỉ dành cho đối chiếu chéo nội bộ.
+  const search = q.trim();
+  if (search && byName) builder = applyTokens(builder, search);
+  else if (search) {
+    const { kind, code } = parseLookupCode(search);
+    if (kind === 'invalid') return { rows: [], total: 0, page, pageSize };
+    builder = builder.eq('mst', code);
+  }
   const { data, count, error } = await builder;
   if (error) throw new Error('Lỗi tra cứu nợ thuế: ' + error.message);
   const sources = await getDataSources();
@@ -84,20 +97,35 @@ export async function getTaxDebtById(id: string): Promise<TaxDebt | null> {
 }
 
 // ─────────────────────────── NỢ BHXH ───────────────────────────
-export async function getBhxhDebts({ q = '', page = 1, pageSize = PAGE_SIZE }: Query = {}): Promise<Paged<BhxhDebt>> {
+export async function getBhxhDebts({
+  q = '',
+  page = 1,
+  pageSize = PAGE_SIZE,
+  byName = false,
+}: Query & { byName?: boolean } = {}): Promise<Paged<BhxhDebt>> {
   const sb = supabasePublic();
   if (!sb) throw new Error(NO_DB);
   const [from, to] = pageRange(page, pageSize);
   let builder = sb
     .from(TABLES.bhxhDebts)
-    .select('id,name,address,amount,workers,months,agency,period', { count: 'exact' })
+    .select('id,mst,name,address,amount,workers,months,agency,period', { count: 'exact' })
+    // Công ty không có MST thì không hiển thị
+    .not('mst', 'is', null)
     .order('amount', { ascending: false })
     .range(from, to);
-  if (q) builder = applyTokens(builder, q);
+  const search = q.trim();
+  if (search && byName) builder = applyTokens(builder, search);
+  else if (search) {
+    const { kind, code } = parseLookupCode(search);
+    // Cá nhân (CCCD) không có nợ BHXH
+    if (kind !== 'mst') return { rows: [], total: 0, page, pageSize };
+    builder = builder.eq('mst', code);
+  }
   const { data, count, error } = await builder;
   if (error) throw new Error('Lỗi tra cứu nợ BHXH: ' + error.message);
   const rows: BhxhDebt[] = (data ?? []).map((r) => ({
     id: r.id,
+    mst: r.mst ?? '',
     name: r.name ?? '',
     addr: r.address ?? '',
     amount: Number(r.amount ?? 0),
@@ -114,12 +142,14 @@ export async function getBhxhDebtById(id: string): Promise<BhxhDebt | null> {
   if (!sb) throw new Error(NO_DB);
   const { data, error } = await sb
     .from(TABLES.bhxhDebts)
-    .select('id,name,address,amount,workers,months,agency,period')
+    .select('id,mst,name,address,amount,workers,months,agency,period')
     .eq('id', id)
+    .not('mst', 'is', null)
     .maybeSingle();
   if (error || !data) return null;
   return {
     id: data.id,
+    mst: data.mst ?? '',
     name: data.name ?? '',
     addr: data.address ?? '',
     amount: Number(data.amount ?? 0),
@@ -148,23 +178,40 @@ export async function getExitBans({ q = '', page = 1, pageSize = PAGE_SIZE }: Qu
   const sb = supabaseAdmin();
   if (!sb) throw new Error('Chưa cấu hình SUPABASE_SERVICE_ROLE_KEY nên không tra cứu được xuất cảnh.');
   const [from, to] = pageRange(page, pageSize);
+  const { kind, code } = parseLookupCode(q);
+  if (kind === 'invalid') return { rows: [], total: 0, page, pageSize };
+  if (kind === 'mst') {
+    const all = await findExitBansByCompany(sb, code);
+    return { rows: all.slice(from, to + 1).map(toExitBan), total: all.length, page, pageSize };
+  }
+
+  // Số CCCD phải khớp chính xác, nếu cho khớp một phần thì có thể dò ra các chữ số đã che
   let builder = sb
     .from(TABLES.exitBans)
-    .select('id,full_name,birth_year,id_number,reason,authority,effective_from', { count: 'exact' })
+    .select(EXIT_COLUMNS, { count: 'exact' })
     .order('effective_from', { ascending: false })
     .range(from, to);
-
-  // Tên: khớp một phần. Số: phải nhập đủ 9 hoặc 12 số và khớp chính xác, nếu cho khớp
-  // một phần thì có thể dò ra từng chữ số đã che.
-  const tokens = normalize(q).split(' ').filter(Boolean);
-  for (const token of tokens) {
-    if (!/\d/.test(token)) builder = builder.ilike('search_text', '%' + token + '%');
-    else if (/^(\d{9}|\d{12})$/.test(token)) builder = builder.eq('id_number', token);
-    else return { rows: [], total: 0, page, pageSize };
-  }
+  if (kind === 'cccd') builder = builder.eq('id_number', code);
   const { data, count, error } = await builder;
   if (error) throw new Error('Lỗi tra cứu xuất cảnh: ' + error.message);
-  const rows: ExitBan[] = (data ?? []).map((r) => ({
+  const rows = ((data ?? []) as ExitRow[]).map(toExitBan);
+  return { rows, total: count ?? rows.length, page, pageSize };
+}
+
+const EXIT_COLUMNS = 'id,full_name,birth_year,id_number,reason,authority,effective_from';
+
+type ExitRow = {
+  id: number;
+  full_name: string | null;
+  birth_year: string | null;
+  id_number: string | null;
+  reason: string | null;
+  authority: string | null;
+  effective_from: string | null;
+};
+
+function toExitBan(r: ExitRow): ExitBan {
+  return {
     id: r.id,
     name: r.full_name ?? '',
     year: r.birth_year ?? '',
@@ -172,8 +219,49 @@ export async function getExitBans({ q = '', page = 1, pageSize = PAGE_SIZE }: Qu
     reason: r.reason ?? '',
     authority: r.authority ?? '',
     effective: r.effective_from ? formatDmy(r.effective_from) : '',
-  }));
-  return { rows, total: count ?? rows.length, page, pageSize };
+  };
+}
+
+/**
+ * Tên công ty rút gọn để so khớp nguyên vẹn: bỏ chữ "công ty" và khoảng trắng,
+ * để "Công tyTNHH A" và "CÔNG TY TNHH A" được coi là một.
+ */
+function companyKey(name: string): string {
+  return normalize(name).replace(/cong ty/g, '').replace(/ /g, '');
+}
+
+/** Phần tên công ty trong lý do dạng "Nợ thuế của <tên công ty> - theo <nguồn>" */
+function companyInReason(reason: string): string {
+  return companyKey(reason.replace(/^\s*nợ thuế của/i, '').replace(/\s[-–]\s*theo\s.*$/i, ''));
+}
+
+/**
+ * Tìm người bị cấm xuất cảnh liên quan tới công ty có MST này: ưu tiên cột company_mst,
+ * dòng chưa có MST thì so tên công ty (lấy từ dữ liệu nợ thuế) ghi trong lý do.
+ */
+async function findExitBansByCompany(
+  sb: NonNullable<ReturnType<typeof supabaseAdmin>>,
+  mst: string,
+): Promise<ExitRow[]> {
+  const { rows: companies } = await getTaxDebts({ q: mst, pageSize: 50 });
+  const keys = new Set(companies.map((c) => companyKey(c.name)).filter(Boolean));
+  const out: ExitRow[] = [];
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await sb
+      .from(TABLES.exitBans)
+      .select(EXIT_COLUMNS + ',company_mst')
+      .order('effective_from', { ascending: false })
+      .order('id')
+      .range(from, from + size - 1);
+    if (error) throw new Error('Lỗi tra cứu xuất cảnh: ' + error.message);
+    for (const row of (data ?? []) as unknown as (ExitRow & { company_mst: string | null })[]) {
+      // Khớp một phần sẽ gắn nhầm lệnh cấm cho công ty khác có tên gần giống
+      const match = row.company_mst ? row.company_mst === mst : keys.has(companyInReason(row.reason ?? ''));
+      if (match) out.push(row);
+    }
+    if (!data || data.length < size) return out;
+  }
 }
 
 // ───────────────────── ĐỐI CHIẾU CHÉO THUẾ ↔ BHXH ─────────────────────
@@ -222,15 +310,17 @@ export type CrossCheck<T> = { checked: boolean; matches: T[] };
 
 export async function crossCheckBhxh(companyName: string): Promise<CrossCheck<BhxhDebt>> {
   const key = matchKey(companyName);
-  if (!key) return { checked: false, matches: [] };
-  const { rows } = await getBhxhDebts({ q: key, pageSize: 5 });
+  if (!BHXH_ENABLED || !key) return { checked: false, matches: [] };
+  // Chưa có dòng BHXH nào kèm MST thì không được báo là "không nợ"
+  if (!(await getBhxhDebts({ pageSize: 1 })).total) return { checked: false, matches: [] };
+  const { rows } = await getBhxhDebts({ q: key, pageSize: 5, byName: true });
   return { checked: true, matches: rows };
 }
 
 export async function crossCheckTax(companyName: string): Promise<CrossCheck<TaxDebt>> {
   const key = matchKey(companyName);
   if (!key) return { checked: false, matches: [] };
-  const { rows } = await getTaxDebts({ q: key, pageSize: 5 });
+  const { rows } = await getTaxDebts({ q: key, pageSize: 5, byName: true });
   return { checked: true, matches: rows };
 }
 
@@ -277,7 +367,7 @@ export async function getHomeStats(): Promise<HomeStats> {
   }
   const [tax, bhxh] = await Promise.all([
     sb.from(TABLES.taxDebts).select('id', { count: 'exact', head: true }),
-    sb.from(TABLES.bhxhDebts).select('id', { count: 'exact', head: true }),
+    sb.from(TABLES.bhxhDebts).select('id', { count: 'exact', head: true }).not('mst', 'is', null),
   ]);
   return {
     taxCount: tax.count ?? 0,

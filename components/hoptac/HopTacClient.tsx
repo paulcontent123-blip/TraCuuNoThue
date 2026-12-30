@@ -24,7 +24,8 @@ function tagStyle(accent: Accent): React.CSSProperties | undefined {
 }
 
 export default function HopTacClient({ models, formOptions }: Props) {
-  const [formOpen, setFormOpen] = useState(false);
+  // Chưa có mô hình hợp tác nào thì mở sẵn form, vì không còn nút nào để mở
+  const [formOpen, setFormOpen] = useState(models.length === 0);
   const [type, setType] = useState('');
   const [org, setOrg] = useState('');
   const [phone, setPhone] = useState('');

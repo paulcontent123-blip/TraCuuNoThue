@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { DataSources, SiteInfo } from '@/lib/data/site';
 import { useUi } from '@/components/UiProvider';
+import { BHXH_ENABLED } from '@/lib/config';
 
 type Props = { site: SiteInfo; sources: DataSources; taxPeriod: string; bhxhPeriod: string };
 
@@ -93,17 +94,19 @@ export default function Nav({ site, sources, taxPeriod, bhxhPeriod }: Props) {
                   </p>
                 </div>
               </div>
-              <div className="nd-item" onClick={() => goTracuu('bhxh')}>
-                <div className="nd-icon" style={{ background: 'rgba(14,158,138,.1)' }}>
-                  🛡️
+              {BHXH_ENABLED ? (
+                <div className="nd-item" onClick={() => goTracuu('bhxh')}>
+                  <div className="nd-icon" style={{ background: 'rgba(14,158,138,.1)' }}>
+                    🛡️
+                  </div>
+                  <div className="nd-text">
+                    <h4>Tra cứu nợ BHXH</h4>
+                    <p>
+                      Dữ liệu {sources.bhxh} · {bhxhPeriod}
+                    </p>
+                  </div>
                 </div>
-                <div className="nd-text">
-                  <h4>Tra cứu nợ BHXH</h4>
-                  <p>
-                    Dữ liệu {sources.bhxh} · {bhxhPeriod}
-                  </p>
-                </div>
-              </div>
+              ) : null}
               <div className="nd-item" onClick={() => goTracuu('xuatcanh')}>
                 <div className="nd-icon" style={{ background: 'rgba(41,82,227,.1)' }}>
                   ✈️

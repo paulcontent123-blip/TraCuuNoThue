@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BHXH_ENABLED } from '@/lib/config';
 import { fmt, fmtNumber, fmtVnd } from '@/lib/format';
 import type { BhxhDebt, TaxDebt } from '@/lib/types';
 
@@ -124,30 +125,32 @@ function TaxDetail({ record, cross }: { record: TaxDebt; cross: Cross<BhxhDebt> 
           <span className="mr-val">{record.src}</span>
         </div>
       </div>
-      <div className="crosscheck-section">
-        <h4>🔍 Đối chiếu nợ BHXH</h4>
-        <div className="cc-result">
-          {!cross.checked ? (
-            <span className="cc-unknown">
-              Chưa đối chiếu được: tên doanh nghiệp quá ngắn để so khớp.
-            </span>
-          ) : cross.matches.length ? (
-            cross.matches.map((b) => (
-              <div key={b.id}>
-                <span className="cc-found">
-                  ⚠️ Có nợ BHXH: {b.name} — {fmt(b.amount)}
-                </span>
-              </div>
-            ))
-          ) : (
-            <span className="cc-none">Không tìm thấy đơn vị nợ BHXH trùng tên</span>
-          )}
-          <p className="cc-note">
-            Đối chiếu dựa trên tên doanh nghiệp nên chỉ mang tính tham khảo, không thay thế được
-            việc kiểm tra tại cơ quan BHXH.
-          </p>
+      {BHXH_ENABLED ? (
+        <div className="crosscheck-section">
+          <h4>🔍 Đối chiếu nợ BHXH</h4>
+          <div className="cc-result">
+            {!cross.checked ? (
+              <span className="cc-unknown">
+                Chưa đối chiếu được: chưa đủ dữ liệu để so khớp.
+              </span>
+            ) : cross.matches.length ? (
+              cross.matches.map((b) => (
+                <div key={b.id}>
+                  <span className="cc-found">
+                    ⚠️ Có nợ BHXH: {b.name} — {fmt(b.amount)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <span className="cc-none">Không tìm thấy đơn vị nợ BHXH trùng tên</span>
+            )}
+            <p className="cc-note">
+              Đối chiếu dựa trên tên doanh nghiệp nên chỉ mang tính tham khảo, không thay thế được
+              việc kiểm tra tại cơ quan BHXH.
+            </p>
+          </div>
         </div>
-      </div>
+      ) : null}
     </>
   );
 }
@@ -172,6 +175,12 @@ function BhxhDetail({ record, cross }: { record: BhxhDebt; cross: Cross<TaxDebt>
         Nợ BHXH · {record.period}
       </span>
       <div className="modal-rows">
+        <div className="modal-row">
+          <span className="mr-label">Mã số thuế</span>
+          <span className="mr-val" style={{ fontFamily: 'monospace' }}>
+            {record.mst}
+          </span>
+        </div>
         <div className="modal-row">
           <span className="mr-label">Địa chỉ</span>
           <span className="mr-val">{record.addr}</span>

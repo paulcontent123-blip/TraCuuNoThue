@@ -12,6 +12,7 @@ export type TaxDebt = {
 
 export type BhxhDebt = {
   id: number | string;
+  mst: string;
   name: string;
   addr: string;
   amount: number;

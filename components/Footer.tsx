@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { DataSources, SiteInfo } from '@/lib/data/site';
 import { useUi } from '@/components/UiProvider';
+import { BHXH_ENABLED } from '@/lib/config';
 
 type Props = { site: SiteInfo; sources: DataSources; taxPeriod: string; bhxhPeriod: string };
 
@@ -26,9 +27,11 @@ export default function Footer({ site, sources, taxPeriod, bhxhPeriod }: Props) 
             <li>
               <Link href="/tra-cuu?tab=tax">Nợ thuế</Link>
             </li>
-            <li>
-              <Link href="/tra-cuu?tab=bhxh">Nợ BHXH</Link>
-            </li>
+            {BHXH_ENABLED ? (
+              <li>
+                <Link href="/tra-cuu?tab=bhxh">Nợ BHXH</Link>
+              </li>
+            ) : null}
             <li>
               <Link href="/tra-cuu?tab=xuatcanh">Tạm hoãn xuất cảnh</Link>
             </li>
@@ -57,10 +60,12 @@ export default function Footer({ site, sources, taxPeriod, bhxhPeriod }: Props) 
       </div>
       <div className="footer-bottom">
         <p>
-          © {new Date().getFullYear()} {site.domain} · Dữ liệu từ {sources.tax} &amp; {sources.bhxh}
+          © {new Date().getFullYear()} {site.domain} · Dữ liệu từ {sources.tax}
+          {BHXH_ENABLED ? <> &amp; {sources.bhxh}</> : null}
         </p>
         <p>
-          Cập nhật: {taxPeriod} (Thuế) · {bhxhPeriod} (BHXH) ·{' '}
+          Cập nhật: {taxPeriod} (Thuế) ·{' '}
+          {BHXH_ENABLED ? <>{bhxhPeriod} (BHXH) · </> : null}
           <button
             onClick={openAdmin}
             title="Quản trị"

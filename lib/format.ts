@@ -79,3 +79,15 @@ export function digitsOnly(s: string): string {
 export function slugify(s: string): string {
   return normalize(s).replace(/\s+/g, '-').slice(0, 120);
 }
+
+export type LookupCode = { kind: 'empty' | 'cccd' | 'mst' | 'invalid'; code: string };
+
+/** Phân loại chuỗi người dùng nhập: 12 số là CCCD (cá nhân), 10 hoặc 13 số là mã số thuế */
+export function parseLookupCode(input: string): LookupCode {
+  const raw = input.trim();
+  if (!raw) return { kind: 'empty', code: '' };
+  const code = /^[\d\s.-]+$/.test(raw) ? digitsOnly(raw) : '';
+  if (code.length === 12) return { kind: 'cccd', code };
+  if (code.length === 10 || code.length === 13) return { kind: 'mst', code };
+  return { kind: 'invalid', code };
+}

@@ -142,8 +142,8 @@ File mẫu nằm trong thư mục [`templates/`](templates).
 Cột được chấp nhận:
 
 - **Nợ thuế:** Mã số thuế\*, Tên doanh nghiệp\*, Số tiền nợ\*, Kỳ\*, Địa chỉ, Nguồn
-- **Nợ BHXH:** Tên doanh nghiệp\*, Số tiền nợ\*, Kỳ\*, Địa chỉ, Số NLĐ, Số tháng, Cơ quan quản lý
-- **Cấm xuất cảnh:** Họ và tên\*, Năm sinh, CMND/CCCD, Lý do, Cơ quan ban hành, Hiệu lực
+- **Nợ BHXH:** Tên doanh nghiệp\*, Số tiền nợ\*, Kỳ\*, Địa chỉ, Số NLĐ, Số tháng, Cơ quan quản lý, Mã số thuế (dòng không có MST sẽ không hiển thị trên web)
+- **Cấm xuất cảnh:** Họ và tên\*, Năm sinh, CMND/CCCD, MST công ty, Lý do, Cơ quan ban hành, Hiệu lực
 
 (* bắt buộc). Tên cột tiếng Anh cũng được nhận: `MST`, `Company`, `Address`/`Adress`, `Money`, `Month`.
 
@@ -151,7 +151,7 @@ Cột được chấp nhận:
 các dòng chưa có kỳ, và bản xem trước tự cập nhật khi bạn đổi kỳ. Cột không dùng cho loại dữ liệu đang chọn
 (ví dụ `Month` khi nhập nợ thuế) được báo là "Cột bỏ qua".
 
-Dòng bị loại sẽ kèm lý do: MST không có chữ số (như `KHONG CO MST`) hoặc không đủ 10/13 chữ số (nợ thuế),
+Dòng bị loại sẽ kèm lý do: MST không có chữ số (như `KHONG CO MST`) hoặc không phải MST 10/13 số hay CCCD 12 số (nợ thuế),
 thiếu trường bắt buộc, hoặc trùng (MST, kỳ) trong cùng file.
 
 Số tiền chấp nhận cả dạng `2.500.000.000` hay `2,500,000,000`.

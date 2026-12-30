@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { BHXH_ENABLED } from '@/lib/config';
 import {
   crossCheckBhxh,
   crossCheckTax,
@@ -12,6 +13,10 @@ export async function GET(request: Request) {
   const type = url.searchParams.get('type') ?? 'tax';
   const id = url.searchParams.get('id') ?? '';
   if (!id) return NextResponse.json({ error: 'Thiếu id.' }, { status: 400 });
+
+  if (type === 'bhxh' && !BHXH_ENABLED) {
+    return NextResponse.json({ error: 'Tra cứu nợ BHXH đang tạm ngưng.' }, { status: 404 });
+  }
 
   try {
     if (type === 'bhxh') {

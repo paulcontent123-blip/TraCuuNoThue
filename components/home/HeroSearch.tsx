@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { BHXH_ENABLED } from '@/lib/config';
 
 export default function HeroSearch() {
   const router = useRouter();
@@ -18,7 +19,8 @@ export default function HeroSearch() {
     <div className="search-box">
       <input
         type="text"
-        placeholder="Tên công ty hoặc mã số thuế..."
+        inputMode="numeric"
+        placeholder="Số CCCD hoặc mã số thuế..."
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
@@ -27,7 +29,8 @@ export default function HeroSearch() {
       />
       <select value={type} onChange={(e) => setType(e.target.value)}>
         <option value="tax">Nợ thuế</option>
-        <option value="bhxh">Nợ BHXH</option>
+        {BHXH_ENABLED ? <option value="bhxh">Nợ BHXH</option> : null}
+        <option value="xuatcanh">Cấm xuất cảnh</option>
       </select>
       <button onClick={go}>Tra cứu ngay</button>
     </div>

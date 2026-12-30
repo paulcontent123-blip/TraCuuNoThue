@@ -27,8 +27,8 @@ const DATASET_OPTIONS: Array<{ value: Dataset; label: string }> = [
 
 const COLUMN_HINTS: Record<Dataset, string> = {
   tax: 'Cột cần có: Mã số thuế (MST), Tên doanh nghiệp (Company), Số tiền nợ (Money), Kỳ — nếu file không có cột Kỳ thì điền ô “Kỳ công bố” bên dưới. Tuỳ chọn: Địa chỉ (Address), Nguồn',
-  bhxh: 'Cột cần có: Tên doanh nghiệp (Company), Số tiền nợ (Money), Kỳ (hoặc điền ô “Kỳ công bố”). Tuỳ chọn: Địa chỉ, Số NLĐ, Số tháng (Month), Cơ quan quản lý',
-  xuatcanh: 'Cột cần có: Họ và tên (tuỳ chọn: Năm sinh, CMND/CCCD, Lý do, Cơ quan ban hành, Hiệu lực)',
+  bhxh: 'Cột cần có: Tên doanh nghiệp (Company), Số tiền nợ (Money), Kỳ (hoặc điền ô “Kỳ công bố”). Tuỳ chọn: Mã số thuế (MST — dòng không có sẽ không hiển thị trên web), Địa chỉ, Số NLĐ, Số tháng (Month), Cơ quan quản lý',
+  xuatcanh: 'Cột cần có: Họ và tên (tuỳ chọn: Năm sinh, CMND/CCCD, MST công ty, Lý do, Cơ quan ban hành, Hiệu lực)',
 };
 
 export default function ImportTab() {

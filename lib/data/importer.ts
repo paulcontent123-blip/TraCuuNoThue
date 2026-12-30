@@ -1,6 +1,7 @@
 import 'server-only';
 import Papa from 'papaparse';
 import ExcelJS from 'exceljs';
+import { TAX_ID_PATTERN } from '@/lib/config';
 import { digitsOnly, normalize } from '@/lib/format';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { TABLES } from '@/lib/supabase/env';
@@ -32,6 +33,7 @@ const SPECS: Record<Dataset, { table: () => string; label: string; fields: Field
     table: () => TABLES.bhxhDebts,
     label: 'Nợ BHXH',
     fields: [
+      { key: 'mst', label: 'Mã số thuế', aliases: ['ma so thue', 'mst', 'tax code', 'ma thue'] },
       { key: 'name', label: 'Tên doanh nghiệp', aliases: ['ten doanh nghiep', 'ten don vi', 'ten cong ty', 'ten dn', 'ten', 'name', 'company', 'company name'], required: true },
       { key: 'address', label: 'Địa chỉ', aliases: ['dia chi', 'address', 'adress', 'addr'] },
       { key: 'amount', label: 'Số tiền nợ', aliases: ['so tien no', 'tien no', 'so no', 'amount', 'so tien', 'money', 'debt'], type: 'money', required: true },
@@ -48,6 +50,7 @@ const SPECS: Record<Dataset, { table: () => string; label: string; fields: Field
       { key: 'full_name', label: 'Họ và tên', aliases: ['ho va ten', 'ho ten', 'ten', 'full name', 'name'], required: true },
       { key: 'birth_year', label: 'Năm sinh', aliases: ['nam sinh', 'birth year', 'nam'] },
       { key: 'id_number', label: 'CMND/CCCD', aliases: ['cmnd cccd', 'cccd', 'cmnd', 'so cccd', 'so cmnd', 'id number'] },
+      { key: 'company_mst', label: 'MST công ty', aliases: ['mst cong ty', 'ma so thue cong ty', 'mst doanh nghiep', 'ma so thue doanh nghiep', 'mst', 'ma so thue'] },
       { key: 'reason', label: 'Lý do', aliases: ['ly do', 'reason', 'noi dung'] },
       { key: 'authority', label: 'Cơ quan ban hành', aliases: ['co quan ban hanh', 'co quan', 'authority'] },
       { key: 'effective_from', label: 'Hiệu lực', aliases: ['hieu luc', 'ngay hieu luc', 'tu ngay', 'effective'], type: 'date' },
@@ -169,6 +172,17 @@ function parseMoney(s: string): number {
  * Excel hay cắt mất số 0 ở đầu mã số thuế / CCCD. Bù lại cho đủ độ dài chuẩn:
  * MST 10 hoặc 13 số, CMND 9 số, CCCD 12 số.
  */
+function padTaxId(raw: string): string {
+  const digits = digitsOnly(raw);
+  // CCCD 12 số luôn bắt đầu bằng 0; 12 số không bắt đầu bằng 0 là MST chi nhánh bị mất số 0
+  if (digits.length === 12) return digits.startsWith('0') ? digits : '0' + digits;
+  if (digits.length === 11) return '0' + digits;
+  return padCode(digits, [10]);
+}
+
+/**
+ * Bù số 0 ở đầu theo các độ dài cho trước.
+ */
 function padCode(raw: string, lengths: number[]): string {
   const digits = digitsOnly(raw);
   if (!digits) return '';
@@ -260,10 +274,10 @@ export async function parseImportFile(
       // cột tìm kiếm không dấu — giống hàm normalize() của giao diện
       if (dataset === 'tax') {
         const rawMst = String(rec.mst ?? '');
-        rec.mst = padCode(rawMst, [10, 13]);
-        // Mã số thuế thật có đúng 10 hoặc 13 chữ số; dòng như "KHONG CO MST" không thể tra cứu theo MST
-        if (rec.mst !== '' && (rec.mst as string).length !== 10 && (rec.mst as string).length !== 13) {
-          if (errors.length < 20) errors.push(`Dòng ${i + 1}: mã số thuế "${rawMst}" không hợp lệ (cần 10 hoặc 13 chữ số)`);
+        rec.mst = padTaxId(rawMst);
+        // MST (10/13 số) hoặc CCCD (12 số); dòng như "KHONG CO MST" không thể tra cứu theo MST
+        if (rec.mst !== '' && !TAX_ID_PATTERN.test(rec.mst as string)) {
+          if (errors.length < 20) errors.push(`Dòng ${i + 1}: mã số thuế "${rawMst}" không hợp lệ (cần MST 10/13 số hoặc CCCD 12 số)`);
           continue;
         }
         if (rec.mst === '') {
@@ -274,8 +288,13 @@ export async function parseImportFile(
         // Không có cột Nguồn thì để trống, web tự dùng tên cơ quan trong phần thiết lập
         if (!rec.source) rec.source = null;
       } else if (dataset === 'bhxh') {
+        // Thiếu hoặc sai MST vẫn lưu, nhưng web không hiển thị dòng đó
+        const mst = padTaxId(String(rec.mst ?? ''));
+        rec.mst = TAX_ID_PATTERN.test(mst) ? mst : null;
         rec.search_text = normalize(String(rec.name ?? ''));
       } else {
+        const companyMst = padTaxId(String(rec.company_mst ?? ''));
+        rec.company_mst = /^(\d{10}|\d{13})$/.test(companyMst) ? companyMst : null;
         if (rec.id_number) rec.id_number = padCode(String(rec.id_number), [9, 12]);
         rec.search_text = normalize(`${rec.full_name ?? ''} ${rec.id_number ?? ''}`);
       }
@@ -317,8 +336,8 @@ export async function parseImportFile(
 
 /** Các cột dùng để coi hai dòng là trùng nhau khi nhập thêm (không xoá dữ liệu cũ) */
 const DUPLICATE_COLUMNS = {
-  bhxh: ['search_text', 'address', 'agency', 'amount', 'workers', 'months', 'period'],
-  xuatcanh: ['search_text', 'birth_year', 'reason', 'effective_from'],
+  bhxh: ['mst', 'search_text', 'address', 'agency', 'amount', 'workers', 'months', 'period'],
+  xuatcanh: ['company_mst', 'search_text', 'birth_year', 'reason', 'effective_from'],
 } as const;
 
 const rowKey = (row: Record<string, unknown>, columns: readonly string[]) =>
